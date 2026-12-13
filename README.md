@@ -20,17 +20,17 @@ As intelligence becomes cheaper and agents become more capable, we give them mor
 
 ## Infrastructure for revoking AI agent authority and handing over financial responsibilities · Bittensor SN34 / Yugos<br>AI Agent 权限撤销与经济责任交接基础设施 · Bittensor SN34 / Yugos
 
-**Why build Gamma Exit?** We want people to be able to withdraw an agent’s authority to spend at any time and see who will follow up on each order placed before revocation.
+**Why build Gamma Exit?** Gamma Exit helps a team stop an outgoing agent from initiating new spending through a controlled gateway and assign each outstanding order to someone who will reconcile it.
 
-**为什么要做 Gamma Exit？** 我们希望人能随时收回 Agent 的消费授权，并能查清撤权前的每笔订单由谁继续处理。
+**为什么要做 Gamma Exit？** Gamma Exit 帮助团队阻止旧 Agent 通过受控入口发起新消费，并为每笔未结订单指定核账负责人。
 
-**What prompted the project?** When a paid request times out, the incoming agent cannot assume that no charge was made, yet submitting the request again risks paying twice.
+**What prompted the project?** If a paid request from Agent A times out just before Agent B takes over, how can B check whether the provider charged for it without placing a second order?
 
-**项目起源于什么问题？** 项目源于一个交接难题——旧 Agent 发出付费请求后超时，新 Agent 既不能假定没扣费，也不能贸然再下一单。
+**项目起源于什么问题？** Agent A 发出付费请求后超时，恰好此时换成 Agent B 接手，B 怎样才能在不重复下单的情况下查清原单是否扣费？
 
-**Why might teams pay for this?** Our hypothesis is that teams sharing a billing account will pay to replace an agent without disrupting other work, reduce duplicate charges and spend less time reconciling orders.
+**Why does the market need Gamma Exit?** Revoking an agent’s authority cannot settle its outstanding orders. [Yugos charges a balance linked to a hotkey](https://www.yugos.ai/docs/gamma), and [a timeout does not mean the request failed](https://www.yugos.ai/docs/errors). Teams sharing an account need to stop one agent from spending, preserve the original order record and hand over reconciliation without automatically giving its successor permission to spend.
 
-**为什么市场需要它？** 我们假设，共用一个付费账户的团队在更换 Agent 时，愿意为不中断其他任务、减少重复扣费和缩短对账时间付费。
+**为什么市场需要 Gamma Exit？** 撤销 Agent 的消费权限，不会自动结清它留下的订单。[Yugos 从与 hotkey 关联的账户余额中扣费](https://www.yugos.ai/docs/gamma)，而[请求超时不代表服务没有执行](https://www.yugos.ai/docs/errors)。共用账户的团队需要单独停用旧 Agent 的消费权限、保留原单记录，并让新 Agent 接手核账，是否授予新的消费权限则由负责人另行决定。
 
 [Open the agent console](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/) · [View the case study](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/deck)<br>
 [打开 Agent 管理台](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/) · [看案例演示](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/deck)
@@ -249,9 +249,9 @@ The gateway can reject new signing requests under an old delegation. It cannot r
 | Do charges match the provider’s records?<br>账单是否与服务商一致 | [Ledger tests](tests/ledger.test.js) cover duplicate, conflicting and revised synthetic receipts. Revision rules are simulation assumptions. [Interoperability tests](tests/interop.py) check signed bytes, not acceptance by the provider.<br>[账本测试](tests/ledger.test.js)验证合成回执的重复、冲突与修订。版本号和修订规则是演练假设。[互操作测试](tests/interop.py)验证签名字节，未验证服务端接受请求 | Check the query string and signature against `/v1/gamma/balance?hotkey=…` in the [Yugos Gamma example](https://www.yugos.ai/docs/gamma). The offline example omits this parameter. Match each receipt to the balance movement, accounting separately for other spending.<br>以 [Yugos Gamma 示例](https://www.yugos.ai/docs/gamma)中的 `/v1/gamma/balance?hotkey=…` 核对查询串和签名。当前离线样例未带该参数。需将服务商实际回执与余额变动逐笔核对，并排除同期其他消费 |
 | Can a third party verify the handover?<br>交接能否由第三方复核 | The [review logic](app/review.js) and [tests](tests/review.test.js) check a simulated disclosure. The same application generates the report without an independent witness.<br>[复核逻辑](app/review.js)和[复核测试](tests/review.test.js)检查模拟清单。报告由同一应用生成，缺少独立见证 | Separate the identities confirming the handover, retain traceable records of authorisations, receipts and disputes, and verify that subsequent alterations can be detected.<br>由不同身份确认交接，保留可追溯的授权、回执和争议处理记录，并验证事后改动可以被识别 |
 
-**Commercial demand remains unproven.** Start with teams whose agents share a billing account. Compare Gamma Exit with their existing gateway and manual reconciliation using the same timed-out orders. Measure duplicate charges, missed orders, reconciliation time and integration costs. Establish who, if anyone, would pay. Simulation scores provide no evidence of demand.
+**Willingness to pay for Gamma Exit as a standalone product remains unproven.** Start with teams whose agents share a billing account. Compare Gamma Exit with their existing gateway and manual reconciliation using the same timed-out orders. Measure duplicate charges, missed orders, reconciliation time and integration costs. Establish who, if anyone, would pay. Simulation scores provide no evidence of demand.
 
-**商业验证仍待完成。** 优先面向已有多个付费 Agent 共用账户的团队。用同一批超时订单对比现有网关加人工对账与 Gamma Exit，记录重复扣费、漏单、核账用时和接入成本，再确认谁愿意付费。演练积分不能证明客户需求。
+**团队是否愿意为独立的 Gamma Exit 产品付费，仍待验证。** 优先面向已有多个付费 Agent 共用账户的团队。用同一批超时订单对比现有网关加人工对账与 Gamma Exit，记录重复扣费、漏单、核账用时和接入成本，再确认谁愿意付费。演练积分不能证明客户需求。
 
 ## Storage and build process<br>存储与构建
 
