@@ -14,48 +14,38 @@ Team · 团队：**Eettsor**
 > **授权必须可以收回。**<br>
 > **已经形成的责任必须延续。**
 
-**Gamma Exit is building economic continuity infrastructure for autonomous agents on Bittensor.**<br>
-**Gamma Exit 致力于为 Bittensor 上的自主 Agent 构建经济责任连续性基础设施。**
-
-**V17.0 · Simulation / 模拟验证**<br>
-When a team stops an agent, Gamma Exit blocks new spending through its gateway and keeps someone responsible for every open order.<br>
-团队叫停 Agent 后，Gamma Exit 在受控网关阻止新消费，并让每笔未结订单都有人跟进。
+**Gamma Exit builds economic continuity infrastructure for Bittensor agents.** V17.0 simulates how a team can stop new spending while keeping every open order assigned.<br>
+**Gamma Exit 为 Bittensor 智能体构建经济责任连续性基础设施。** V17.0 模拟团队如何叫停新消费，同时确保每笔未结订单都有人负责。
 
 ## Project overview · 项目导览
 
 <details>
 <summary><strong>01 · Why start with an agent’s exit? · 项目起源与立项原因</strong></summary>
 
-Ethan conceived Gamma Exit for the Tools and Infrastructure track of the Shenzhen Bittensor Ideathon. The project began with a question about human control. As intelligence becomes cheaper and agents gain more authority, can people still decide when a machine must stop spending and who honours the commitments it has already made?
+Gamma Exit began in the Tools and Infrastructure track of the Shenzhen Bittensor Ideathon. As intelligence gets cheaper and agents gain authority, how can people retain control over the financial commitments machines make?
 
-Ethan 为深圳 Bittensor Ideathon 的工具与基础设施赛道构思了 Gamma Exit。项目源于一个关于人类控制权的问题。当智能越来越便宜，我们交给 Agent 的权限越来越多，人还能否决定何时叫停机器的消费，并确保有人履行它已经作出的承诺？
+Gamma Exit 源于深圳 Bittensor Ideathon 的工具与基础设施赛道。当智能越来越便宜、Agent 获得越来越多权限，人如何保留对机器经济行为的最终控制权？
 
-**Why build it? · 立项原因**
+**10:01** — The team revokes A’s access. **10:05** — A charge arrives. Who can verify it without placing the order again?
 
-Imagine A loses access at 10:01. The provider reports a charge at 10:05. A team needs to stop A immediately, yet still let someone check the original order without buying the service again. The agent’s access and the order’s lifetime end at different times.
-
-假设团队在 10:01 撤销了 A 的权限，服务商在 10:05 才报出费用。团队既要立即阻止 A 再下单，又要让接手人能查清原单，避免重复购买。授权可以当场结束，账单却可能晚到。
+**10:01**，团队撤销 A 的权限。**10:05**，账单才到。谁能在不重复下单的情况下核清这笔费用？
 
 </details>
 
 <details>
 <summary><strong>02 · Why now, and who needs this? · 市场进展与目标用户</strong></summary>
 
-**What has changed? · 市场发生了什么变化？**
+On 18 December 2025, [Visa reported hundreds of agent-initiated transactions](https://corporate.visa.com/en/sites/visa-perspectives/newsroom/visa-partners-complete-secure-agentic-transactions.html). For some API failures, [Yugos recommends checking receipts and billing before retrying](https://www.yugos.ai/docs/errors).
 
-On 18 December 2025, [Visa reported hundreds of agent-initiated transactions](https://corporate.visa.com/en/sites/visa-perspectives/newsroom/visa-partners-complete-secure-agentic-transactions.html) with partners. For paid APIs, [Yugos advises checking receipts and billing before retrying certain failed requests](https://www.yugos.ai/docs/errors). These examples show where agents can spend and where a charge can need investigation.
+2025 年 12 月 18 日，Visa 披露已与合作伙伴完成数百笔由 Agent 发起的交易。在付费 API 场景中，Yugos 建议对部分失败请求先查回执与计费状态，再决定是否重试。
 
-2025 年 12 月 18 日，Visa 披露已与合作伙伴完成数百笔由 Agent 发起的交易。在付费 API 场景中，Yugos 建议对部分失败请求先检查回执与计费状态，再决定是否重试。这些公开资料说明了 Agent 在哪里可以消费，以及何时需要查账。
+**Target users · 目标用户** — Teams that frequently switch agents on a shared account. Operators need receipt access, finance staff need order-level charges and holds, and providers can verify a successor’s access.
 
-**Who might face the problem? · 哪些人可能遇到这个问题？**
+多个 Agent 共用账户且频繁交接的平台团队。运维要能查回执，财务要逐单确认费用与预留，服务商可协助核实接手人的查单权限。
 
-Start with platform teams that rotate agents on a shared billing account. Operators need to know who can look up a late receipt. Finance staff need to know which order to charge and how much budget to keep on hold. Providers can help test what a successor can actually retrieve.
+**Market size · 市场规模** — Estimating demand and attainable share requires data on unresolved orders per handover, cost per case and reachable teams. Those figures are unknown.
 
-先看多个 Agent 共用计费账户、经常更换执行者的平台团队。运维人员要确认谁能查到迟来的回执，财务人员要确认费用归属和应预留的金额，服务商则能协助验证接手人实际可查的范围。
-
-We still need field data on how often orders remain open at handover, what each case costs and how many teams we can reach. Neither the market size nor our attainable share is known.
-
-还需实地调查交接时有多少订单未结、每次处理成本多高，以及团队能触达多少客户。目前无法据此估算市场规模或可获得的市场份额。
+要估算市场需求与可获得份额，还需调查每次交接的未结订单数、单笔处理成本和可触达团队数。
 
 </details>
 
@@ -64,17 +54,13 @@ We still need field data on how often orders remain open at handover, what each 
 
 **Example · 示例**　SN34 Yugos　|　**Also tested in simulation · 模拟对照**　SN64 Chutes · SN51 Lium
 
-A coldkey controls the deposit. A hotkey signs service requests. If A and B share that signing identity, the team must keep its own record of which agent placed each order.
+[Bittensor Gamma](https://www.bittensor.com/docs/guides/gamma) lets a coldkey move unspent deposits. A hotkey signs service requests. Moving the deposit leaves credits already booked by [Yugos](https://www.yugos.ai/docs/gamma) tied to the original hotkey.
 
-coldkey 控制存款，hotkey 用于签署服务请求。若 A 与 B 共用签名身份，团队就需要自行记录每一单由谁发起。
+在 Bittensor Gamma 中，coldkey 可迁移未使用的链上存款，hotkey 用于签署服务请求。迁移存款后，Yugos 已入账的服务余额仍与原 hotkey 关联。
 
-[Bittensor Gamma](https://www.bittensor.com/docs/guides/gamma) lets a coldkey move unspent deposits. [Yugos](https://www.yugos.ai/docs/gamma) credits a service balance to a hotkey. Moving a deposit cannot reclaim that balance. The provider sees the shared hotkey, not the internal agent ID.
+The [Gamma API](https://api.yugos.ai/v1/gamma/openapi.json) looks up receipts by protocol and original idempotency key. An empty result leaves the charge unknown. When A and B share a hotkey, the team needs delegation records to distinguish their orders. [Retry guidance · 重试规则](https://www.yugos.ai/docs/errors)
 
-Bittensor Gamma 允许 coldkey 迁移尚未使用的链上存款。在 Yugos，已入账的服务余额仍关联原 hotkey。共用一把签名密钥时，服务商无法仅凭该签名识别企业内部的 A 和 B。
-
-The [Gamma API](https://api.yugos.ai/v1/gamma/openapi.json) already supports receipt lookup by protocol and the original idempotency key. A null response leaves the charge unknown. Gamma Exit links a business request to its delegation and preserves a responsible handler after revocation.
-
-Yugos 原生支持按协议与原幂等键查回执。空结果不能证明零扣费。Gamma Exit 把业务委托与原单关联，让旧授权终止后仍有人负责查账。[重试规则 · Retry guidance](https://www.yugos.ai/docs/errors)
+Yugos 可按协议和原幂等键查回执。空结果不能证明零扣费。A 和 B 共用 hotkey 时，服务商仅凭签名无法区分两者，团队需保留每笔订单的委托记录。
 
 </details>
 
@@ -89,18 +75,16 @@ Yugos 原生支持按协议与原幂等键查回执。空结果不能证明零�
 | In-house workflow · 企业自建 | A gateway, original keys, a durable queue and reconciliation scripts may cover the same work.<br>网关、原始键、持久队列和核账脚本可能实现相同流程。 | How many manual steps are needed for the same orders?<br>处理同一批订单需要多少人工步骤？ |
 | Gamma Exit sandbox · 交接沙盒 | Records who takes over each open order.<br>记录每笔未结订单由谁接手。 | Can B reconcile without inheriting A’s spending authority?<br>B 能否只接手核账，不继承 A 的消费权？ |
 
-These are comparison questions. A feature missing from a documentation page may still be available through configuration or integration.
-
-表中问题用于同条件对照。某项功能即使没有在文档中列出，也可能通过配置或集成实现。
+Compare configured systems. Documentation alone cannot rule out an integration.<br>
+请按实际配置对照。文档未列出的功能仍可能通过集成实现。
 
 </details>
 
 <details>
 <summary><strong>05 · Who can spend and who checks the bill? · 消费权与核账责任如何分开？</strong></summary>
 
-In the simulation, the organisation takes responsibility for open orders when A loses access. B can accept the reconciliation work without inheriting A’s spending authority.
-
-在模拟演练中，A 的权限被撤销后，企业先接管未结订单。B 可以接手核账，但不会继承 A 的消费权限。
+The organisation covers open orders until B accepts. B takes on reconciliation without inheriting A’s spending authority.<br>
+企业先接管未结订单。B 确认接手后只负责核账，不继承 A 的消费权。
 
 | Step · 步骤 | What to verify · 核对要点 |
 | --- | --- |
@@ -110,26 +94,25 @@ In the simulation, the organisation takes responsibility for open orders when A 
 
 **Strengths and limits · 优势与不足**
 
-One reproducible report connects the original delegation, revocation time, handler, holds and unresolved evidence. A reviewer can see exactly what is missing. The gateway controls only its own path. A missing provider receipt still requires follow-up.
-
-同一份可复算的报告串起原始委托、撤权时刻、接手人、预留款和未决证据，复核人可以逐项找出缺口。网关只能控制经过它的请求，缺少服务商回执时仍需继续跟进。
+One reproducible report links these steps and identifies missing evidence. Only requests through the gateway are under its control.<br>
+一份可复算的交接报告串起以上三步，指出证据缺口。网关只能控制经过它的请求。
 
 </details>
 
 <details>
 <summary><strong>06 · Who would pay, and why? · 谁可能付费，怎样验证价值？</strong></summary>
 
-**Who might pay?** Start with platform teams whose agents share a billing account and frequently change hands. We would test a subscription per shared account with the engineering lead who pays for manual reconciliation. Teams that rarely have an unresolved order may be better served by their existing gateway and a spreadsheet.
+**Pricing hypothesis · 收费假设** — Test a subscription per shared account with the engineering lead who pays for reconciliation. Willingness to pay is unknown.
 
-**谁可能付费？** 首先面向多个 Agent 共用一个计费账户、经常交接任务的平台团队。我们计划向承担人工核账成本的工程负责人验证按共享账户订阅的意愿。若未结订单很少，现有网关加一张表格可能已经够用。
+向承担核账成本的工程负责人验证按共享账户订阅的意愿。目前尚未证实有人愿意付费。
 
-**What would justify a purchase?** Compare the same timed-out orders under both workflows. Count orders left without an owner, duplicate charges and staff time. A paid pilot only makes sense if the expected savings exceed integration and subscription costs. Willingness to pay remains unverified.
+**Pilot · 试点** — Give both workflows the same timed-out orders, evidence and lookup rights. Compare unassigned orders, duplicate charges, post-revocation grants to A, unsupported clearances, manual steps and staff time.
 
-**什么情况下值得买？** 用同一批超时订单比较两种流程，统计无人跟进的订单数、重复扣费金额和核账工时。只有预计节省的成本超过接入费和订阅费，才值得开展付费试点。目前尚未验证付费意愿。
+用同一批超时订单、相同证据和查询权限，对比无人跟进的订单数、重复扣费金额、撤权后仍向 A 签发授权的次数、误结清数、人工步骤与工时。
 
-Give both workflows the same evidence and lookup rights. Also count authorisations issued to A after revocation, orders cleared without evidence and manual steps per handover. If the existing system matches these outcomes at lower cost, keep it.
+Proceed only if expected savings exceed integration and subscription costs. For rare exceptions, an existing gateway and spreadsheet may cost less.
 
-对照时给两套流程相同的证据与查询权限，另行统计撤权后仍向 A 签发授权的次数、无依据结清的订单数及每次交接的人工步骤。若现有系统以更低成本达到同样效果，客户就有理由继续沿用。
+只有预计节省的成本超过接入费和订阅费，才值得付费试点。若异常很少，现有网关加表格可能更划算。
 
 </details>
 
@@ -140,25 +123,13 @@ Give both workflows the same evidence and lookup rights. Also count authorisatio
 
 **为 Bittensor 而构建，为智能体经济而设计。**
 
-As Bittensor evolves into an open marketplace for intelligence, autonomous agents may become both consumers and providers of economic services.
+In an open market for intelligence, an agent may buy or sell a service in seconds and leave obligations that last much longer. Our ambition is to help Bittensor pioneer an open standard for economic continuity in the agent economy.
 
-随着 Bittensor 向开放的智能市场演进，自主智能体可能同时成为经济服务的消费者与提供者。
+在开放的智能市场中，Agent 可能只用几秒就买入或提供一项服务，留下的责任却持续得更久。我们希望推动 Bittensor 率先探索智能体经济中经济责任连续性的开放标准。
 
-The lifetime of an agent may be measured in seconds. The economic obligations it creates may last far longer.
+Revocable authority, persistent obligations and verifiable handovers could extend from Gamma to AI platforms, cloud infrastructure, enterprise agents and other Web3 payment networks. Cross-platform use and independent adoption remain unverified.
 
-一个智能体的生命周期可能只有几秒钟，而它所产生的经济责任可能持续得更久。
-
-Gamma Exit starts with Bittensor’s Gamma and subnet services. Its core principles — revocable authority, persistent obligations and verifiable handover — could extend to AI service platforms, cloud infrastructure, enterprise agent systems and other Web3 payment networks.
-
-Gamma Exit 从 Bittensor 的 Gamma 与子网服务出发。其核心原则——授权可撤销、责任可延续、交接可验证——未来有潜力延伸至 AI 服务平台、云计算基础设施、企业智能体系统及其他 Web3 支付网络。
-
-**Our ambition is to help Bittensor pioneer an open standard for economic continuity in the agent economy.**
-
-**我们的愿景是推动 Bittensor 率先探索智能体经济中经济责任连续性的开放标准。**
-
-*Cross-platform applicability and independent adoption remain to be validated.*
-
-*跨平台适用性及独立第三方采用仍有待验证。*
+授权可撤销、责任可延续、交接可验证，这些原则有望从 Gamma 延伸至 AI 平台、云基础设施、企业智能体及其他 Web3 支付网络。跨平台适用性和独立第三方采用仍待验证。
 
 **Proposed next steps · 拟议验证路线**
 
@@ -194,17 +165,9 @@ No wallet or payment required. / 无需钱包或付款。
 <details>
 <summary><strong>09 · Two lost responses. Which order was charged? · 两次响应丢失，哪笔订单扣了钱？</strong></summary>
 
-**Scenario · 场景**
+A submits orders X and Y. Both responses go missing. The **1,200 microUSD** total cannot tell B which order incurred the charge. Check each original receipt.
 
-Agent A submits orders X and Y but receives neither response. The account shows a total charge of **1,200 microUSD**. Before B takes over, can you tell which order incurred the charge?
-
-Agent A 提交了 X 和 Y 两笔订单，两次响应都丢了。账户显示共扣了 **1,200 微美元**。B 接手前，能判断是哪笔订单扣了钱吗？
-
-**What the receipts prove · 回执能证明什么**
-
-The total alone cannot identify the order. If X’s receipt confirms 1,200 microUSD and Y’s receipt is missing, record the charge against X and keep Y’s funds reserved. Release Y’s hold once its final receipt confirms a zero charge.
-
-仅凭总额无法判断。若 X 的回执确认扣费 1,200 微美元，而 Y 的回执仍未查到，就把费用记在 X 名下，继续为 Y 预留资金。等 Y 的最终回执确认扣费为零，再释放这笔预留款。
+A 提交 X、Y 两单，两次响应都丢了。仅凭 **1,200 微美元** 的总扣费，B 无法判断费用归属，必须逐笔查原始回执。
 
 **Automatic handover · 自动交接**
 
@@ -228,8 +191,8 @@ Choose “Simulate exit and auto-handover”. Grant B 500 microUSD separately, s
 <details>
 <summary><strong>10 · When can a hold be released? · 如何读账本、判断何时释放预留款？</strong></summary>
 
-All amounts below are simulated microUSD. 1,000,000 microUSD equals 1 USD. No wallet or payment required.<br>
-下表使用模拟微美元，100 万微美元等于 1 美元。演练无需钱包或付款。
+Simulated amounts in microUSD (1,000,000 = 1 USD). Each row uses the same initial budget of 1 USD.<br>
+单位为模拟微美元（100 万微美元等于 1 美元）。每行均从 1 美元预算起算。
 
 | Evidence · 证据 | Confirmed · 已核费用 | Reserved · 预留 | Internal balance · 内部余量 |
 | --- | ---: | ---: | ---: |
@@ -238,9 +201,9 @@ All amounts below are simulated microUSD. 1,000,000 microUSD equals 1 USD. No wa
 | Y finalised at zero · Y 终账为零 | 1,200 | 0 | 998,800 |
 | X 1,200 + Y 700 ≠ 1,200 · Both disputed / 双单争议 | 0 | 4,000 | 996,000 |
 
-Each row starts from the same 1,000,000 microUSD budget. The last two rows are alternative outcomes for Y. With a zero bill, release Y’s hold. If the receipts total 1,900 against an account charge of 1,200, keep both orders open and freeze new spending.
+The last two rows are alternatives. A final zero bill releases Y’s hold. If receipts total 1,900 against a charge of 1,200, keep both orders open and freeze new spending.
 
-每行都按 1,000,000 微美元的初始预算计算。末两行是 Y 的两种可能结果。零元终账可释放 Y 的预留。如果两张回执合计 1,900，账户却只扣了 1,200，则两笔都保留待查，并冻结新消费。
+末两行是两种可能结果。零元终账释放 Y 的预留款。若回执合计 1,900 而账户只扣了 1,200，则保留两单待查，冻结新消费。
 
 </details>
 
@@ -249,13 +212,13 @@ Each row starts from the same 1,000,000 microUSD budget. The last two rows are a
 
 [检查示例旧单 · Inspect a sample order](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/workspace?example=1)
 
-A 的本地权限已撤，B 已被指定。打开示例即可检查 B 是否接受、能否查原单、费用是否确定、外部权限是否已撤。当前样本缺少接受记录，下一步是请 B 确认接手。可分别导出示例快照和双语报告，关站后使用下方命令复算。
+**Sample · 示例** — A’s local access is revoked. B is assigned but has no recorded acceptance. Ask B to confirm. Export the sample snapshot and bilingual report for offline replay (§16).
 
-A has lost local access and B has been assigned. Open the example to check acceptance, lookup rights, billing and external revocation. There is no acceptance record, so ask B to confirm. Export both the sample snapshot and the bilingual report. Replay the snapshot offline using the instructions below.
+A 的本地权限已撤，B 已被指定，但缺少接受记录。请 B 确认接手，导出示例快照和双语报告，按第 16 节离线复算。
 
-在 [工作区](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/workspace) 的任一订单旁选择「检查交接」。检查读取已载入的快照，分别显示指定、接受、原单查询、计费、外部撤权，以及核对建议。原轮询照常运行。出现「已有更新」时，旧报告仍可导出，选择「重新检查」才生成新结果。原「导出完整记录」仍生成 `workspace.json`。双单演练与工作区各用独立的模拟记录。
+**[Workspace · 工作区](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/workspace)** — Select **Inspect handover** beside an order. The loaded snapshot shows assignment, acceptance, lookup rights, billing, external revocation and next steps. Polling continues. When updates arrive, the old report remains exportable until you inspect again. **Export all records** saves `workspace.json`.
 
-In the [workspace](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/workspace), choose **Inspect handover** beside an order. The panel uses the loaded snapshot and separates assignment, acceptance, lookup, billing and external revocation. Polling continues. If records change, the captured bilingual report remains available until you inspect again. **Export all records** still produces `workspace.json`. The two-order exercise and the workspace use separate simulated records.
+在订单旁选择「检查交接」，查看当前快照中的指定、接受、查单权限、计费、外部撤权和处理建议。轮询照常进行。出现「已有更新」后仍可导出旧报告，点击「重新检查」才生成新结果。「导出完整记录」保存为 `workspace.json`。
 
 </details>
 
@@ -366,8 +329,6 @@ The bundled history case differs from the browser sample. Here B accepted, a loo
 
 随附的历史案例与网页示例不同。此例中 B 已接受交接，曾成功查单，记录费用为 1,200 微美元。外部撤权仍未知，因此证据尚不完整。
 
-V01–V11 覆盖只读复算、证据顺序和隔离。V12 需另在 390、1440 宽的浏览器切换语言，验证检查无新增请求、刷新保留旧报告、重新检查反映新数据。 / V01–V11 cover replay, ordering and isolation. For V12 also switch languages at 390 and 1440 px, verify zero inspection requests and check that refresh preserves the old report until reinspection.
-
 **History format and privacy · 历史格式与隐私**
 
 Use only authorised, redacted cases in the [history-v1 format](tests/fixtures/handover/history.json). Keep them separate from workspace exports. Each case requires the fields below.
@@ -395,8 +356,6 @@ Use only authorised, redacted cases in the [history-v1 format](tests/fixtures/ha
 
 <details>
 <summary><strong>17 · Verify the export and SDK signatures · 双单导出复核与 SDK 验签</strong></summary>
-
-**Check the two-order MVP export · 复算双单工作台导出的交接单**
 
 ```sh
 node tests/verify-export.mjs gamma-exit.json
@@ -439,21 +398,19 @@ n8n 沙盒在撤权时把未结订单交给企业。本地服务每秒检查自�
 <details>
 <summary><strong>19 · Bilingual checks for the MVP, deck and PDF · MVP、路演与 PDF 双语验收</strong></summary>
 
-**MVP · 交互页面**
+**MVP · 交互页面** — Check `/`, `/audit` and `/workspace` on mobile and desktop with `?lang=en` and `?lang=zh`. The English (UK) / 中文 switch must preserve the session, orders, forms, grants, keys and progress. Include new screens and copy in both languages.
 
-首页、签名演练和 n8n 工作区必须持续提供中文和英式英文，页头保留 English (UK) / 中文切换。切换不能重置订单、表单、授权、密钥或演练进度。新增页面和文案须同时交付两种语言。Deck 默认中英同屏。改版或更换入口后也要执行这些检查。
+在手机和电脑上按上述路径和参数检查首页、签名演练及 n8n 工作区。页头切换英式英文与中文时，须保留会话、订单、表单、授权、密钥及进度。新增页面和文案同步提供双语。
 
-The dashboard, signature demo and n8n workspace must support Chinese and British English (en-GB). Keep the language switch in the header and preserve the current session, orders, forms, permissions, keys and exercise progress. Repeat after redesigns or entry point changes. Ship new screens and copy in both languages. Keep the public deck bilingual by default.
+**Deck and PDF · 路演与 PDF** — At `/deck` and `/deck#1`, show both languages by default on all six slides, including headings, explanations, results and navigation. Preserve slide position on language changes and both languages in the PDF.
 
-Run `node --test tests/bilingual.test.js tests/deck.test.js` before publishing. Check /, /audit and /workspace on mobile and desktop, including ?lang=en and ?lang=zh, then verify the public links again.
+两个路演入口默认六页中英同屏，覆盖标题、说明、结果和导航。切换语言保留页码，PDF 保留双语。
 
-发布前运行 `node --test tests/bilingual.test.js tests/deck.test.js`。在手机和电脑上检查 `/`、`/audit`、`/workspace`，分别验证 `?lang=en` 和 `?lang=zh`，发布后复查原公开链接。
+**Release · 发布** — Run `node --test tests/bilingual.test.js tests/deck.test.js` before publishing. Recheck the original links on both device sizes after release, redesigns or entry point changes.
 
-**Deck and PDF · 路演与 PDF**
+发布前运行上述双语与路演测试。发布、改版或入口变更后，在手机和电脑上复查原链接。
 
-The public `/deck` and `/deck#1` links must show Chinese and British English together on all six slides by default. This applies to headings, explanations, results and navigation. Keep both languages in the PDF. Language switches must retain the current slide. Check with `node --test tests/deck.test.js` before publishing. Then verify the original links on mobile and desktop.
-
-公开链接 `/deck` 和 `/deck#1` 默认中英同屏，六页标题、正文、结果和导航都要有中文与英式英文。无需参数或手动切换。切换语言保留页码，PDF 同样保留双语。发布前运行 `node --test tests/deck.test.js`，再用原链接检查手机和电脑显示。
+V01–V11 覆盖只读复算、证据顺序和隔离。V12 需另在 390、1440 宽的浏览器切换语言，验证检查无新增请求、刷新保留旧报告、重新检查反映新数据。 / V01–V11 cover replay, ordering and isolation. For V12 also switch languages at 390 and 1440 px, verify zero inspection requests and check that refresh preserves the old report until reinspection.
 
 </details>
 
