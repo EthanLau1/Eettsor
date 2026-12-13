@@ -1,3 +1,11 @@
+> **Intelligence can be replaced.**<br>
+> **Authority must be revocable.**<br>
+> **Obligations must survive.**
+>
+> **智能可以被替换。**<br>
+> **授权必须可以收回。**<br>
+> **已经形成的责任必须能够延续。**
+
 # Gamma Exit
 
 > **Can you really turn off an AI Agent?**<br>
@@ -134,3 +142,13 @@ npm start
 - 开源依赖包括 React、React DOM、Lucide React、esbuild、`@scure/sr25519`、`@scure/base`、`@noble/hashes` 和 Bittensor SDK。JavaScript 依赖版本见 `package-lock.json`，Python SDK 版本见 `requirements.txt`。各依赖遵循其自身许可证。
 
 协议参考见 [Bittensor Signed requests](https://www.bittensor.com/docs/guides/signed-requests)、[Subnet services](https://www.bittensor.com/docs/guides/services) 和 [Yugos Gamma](https://www.yugos.ai/docs/gamma)。
+
+---
+
+> **Intelligence can be replaced.**<br>
+> **Authority must be revocable.**<br>
+> **Obligations must survive.**
+>
+> **智能可以被替换。**<br>
+> **授权必须可以收回。**<br>
+> **已经形成的责任必须能够延续。**
