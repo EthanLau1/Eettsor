@@ -28,12 +28,33 @@ As intelligence becomes cheaper and agents become more capable, we give them mor
 
 **项目起源于什么问题？** Agent A 发出付费请求后超时，恰好此时换成 Agent B 接手，B 怎样才能在不重复下单的情况下查清原单是否扣费？
 
-**Why does the market need Gamma Exit?** Revoking an agent’s authority cannot settle its outstanding orders. [Yugos charges a balance linked to a hotkey](https://www.yugos.ai/docs/gamma), and [a timeout does not mean the request failed](https://www.yugos.ai/docs/errors). Teams sharing an account need to stop one agent from spending, preserve the original order record and hand over reconciliation without automatically giving its successor permission to spend.
+### Why now?<br>为什么是现在？
 
-**为什么市场需要 Gamma Exit？** 撤销 Agent 的消费权限，不会自动结清它留下的订单。[Yugos 从与 hotkey 关联的账户余额中扣费](https://www.yugos.ai/docs/gamma)，而[请求超时不代表服务没有执行](https://www.yugos.ai/docs/errors)。共用账户的团队需要单独停用旧 Agent 的消费权限、保留原单记录，并让新 Agent 接手核账，是否授予新的消费权限则由负责人另行决定。
+Agents can already pay for APIs within a budget. But a team can replace an agent faster than a provider can confirm its last charge. [Yugos advises checking the original request before retrying](https://www.yugos.ai/docs/errors). **If A loses access at 10:01 and the bill arrives at 10:05, who checks it?**
+
+Agent 已经能在预算内付费调用 API。团队换掉一个 Agent 时，服务商可能还没确认最后一笔扣费。[Yugos 建议重试前先核查原请求](https://www.yugos.ai/docs/errors)。**如果 10:01 撤销了 A 的权限，10:05 才收到账单，谁来核对？**
 
 [Open the agent console](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/) · [View the case study](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/deck)<br>
 [打开 Agent 管理台](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/) · [看案例演示](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/deck)
+
+### Competitive landscape<br>竞争格局
+
+| Alternative<br>现有方案 | What it controls<br>已解决的问题 | What to check at handover<br>交接时还要确认什么 |
+| --- | --- | --- |
+| [Coinbase Wallet MCP](https://docs.cdp.coinbase.com/ai-agents/coinbase-for-agents/wallet-mcp) | Eligible agents get a spending limit and an expiring signing grant.<br>符合条件的 Agent 可设置支出上限和有期限的签名授权。 | Who follows up on orders authorised before expiry?<br>授权到期前批准的订单由谁跟进？ |
+| [LiteLLM](https://docs.litellm.ai/docs/proxy/virtual_keys) | Virtual keys control model access and track spending.<br>虚拟密钥控制模型访问并追踪支出。 | Can B find A’s original request without resubmitting it?<br>B 能否找到 A 的原请求，避免重复下单？ |
+| [Bittensor Gamma](https://www.bittensor.com/docs/guides/gamma) + [Yugos](https://www.yugos.ai/docs/gamma) | Moving the deposit cuts off the old hotkey’s access to those funds.<br>迁走链上存款后，旧 hotkey 无法再动用这笔存款。 | What credit remains with the provider under the old hotkey?<br>旧 hotkey 在服务商处还有多少已入账余额？ |
+| [Gamma Exit sandbox](app/workspace.js)<br>Gamma Exit 沙盒 | The gateway rejects A’s new requests and preserves open orders.<br>网关拒绝 A 的新请求，保留未结订单。 | Check that A remains on record, B takes over follow-up and the transfer leaves B’s budget unchanged.<br>核对原授权仍记在 A 名下，B 接手跟进，交接前后 B 的额度不变。 |
+
+### Market opportunity<br>市场机会
+
+**Who might pay?** Start with platform teams whose agents share a billing account and frequently change hands. We would test a subscription per shared account with the engineering lead who pays for manual reconciliation. Teams that rarely have an unresolved order may be better served by their existing gateway and a spreadsheet.
+
+**谁可能付费？** 首先面向多个 Agent 共用一个计费账户、经常交接任务的平台团队。我们计划向承担人工核账成本的工程负责人验证按共享账户订阅的意愿。若未结订单很少，现有网关加一张表格可能已经够用。
+
+**What would justify a purchase?** Compare the same timed-out orders under both workflows. Count orders left without an owner, duplicate charges and staff time. A paid pilot only makes sense if the expected savings exceed integration and subscription costs. Willingness to pay remains unverified.
+
+**什么情况下值得买？** 用同一批超时订单比较两种流程，统计无人跟进的订单数、重复扣费金额和核账工时。只有预计节省的成本超过接入费和订阅费，才值得开展付费试点。目前尚未验证付费意愿。
 
 ### Test with your own n8n assistant<br>用自己的 n8n 助手测试
 
