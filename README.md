@@ -1,7 +1,10 @@
 # Gamma Exit · V17.0
 
-Team **Eettsor** · Member **Ethan**<br>
-团队 **Eettsor**　·　成员 **Ethan**
+**An Original Project by Ethan · AI-Assisted Development**<br>
+**Ethan 原创项目 · AI 辅助开发**
+
+Creator & Product Architect · 原创者及产品架构师：**Ethan**<br>
+Team · 团队：**Eettsor**
 
 > **Agents can disappear.**<br>
 > **Authority must be revocable.**<br>
@@ -347,5 +350,22 @@ The dashboard, signature demo and n8n workspace must support Chinese and British
 Run `node --test tests/bilingual.test.js tests/deck.test.js` before publishing. Check /, /audit and /workspace on mobile and desktop, including ?lang=en and ?lang=zh, then verify the public links again.
 
 发布前运行 `node --test tests/bilingual.test.js tests/deck.test.js`。在手机和电脑上检查 `/`、`/audit`、`/workspace`，分别验证 `?lang=en` 和 `?lang=zh`，发布后复查原公开链接。
+
+</details>
+
+<details>
+<summary><strong>19 · Originality &amp; AI Disclosure · 原创声明与 AI 使用说明</strong></summary>
+
+Gamma Exit was conceived and led by Ethan, who is responsible for the product vision, core concepts, design decisions and overall project direction.
+
+Gamma Exit 由 Ethan 原创构思并主导，负责产品愿景、核心理念、设计决策及项目整体方向。
+
+AI tools, including OpenAI Codex, assisted with technical research, architecture exploration, software development, testing and documentation.
+
+包括 OpenAI Codex 在内的 AI 工具参与了技术研究、架构探索、软件开发、测试及文档编写。
+
+Ethan retains final decision-making authority and responsibility for the project.
+
+Ethan 对项目拥有最终决策权并承担项目责任。
 
 </details>
