@@ -8,9 +8,9 @@ const port = Number(process.env.PORT || 4178)
 const store = localStore()
 const proof = process.env.GE_ENGINE === 'edge' ? await import('./app/edge-proof.js') : localProof()
 const files = {}
-for (const file of ['index.html','app.js','styles.css','audit.js','audit.css','workspace.js','workspace.css'])
+for (const file of ['index.html','app.js','scale.js','styles.css','audit.js','audit.css','workspace.js','workspace.css'])
   files['/'+file] = readFileSync(new URL('./dist/web/'+file,import.meta.url),'utf8')
-const limit = 5 * 1024
+
 const tooLarge = () =>
   new Response('Payload too large', { status: 413, headers: { Connection: 'close' } })
 
@@ -25,6 +25,7 @@ async function route(req) {
   if (headers.origin && headers.origin !== origin) return new Response('Forbidden', { status: 403 })
   if (!url.startsWith('/') || url.startsWith('//')) return new Response('Invalid URL', { status: 400 })
   const target = new URL(origin + url)
+  const limit=target.pathname==='/api/workspace'?49152:5*1024
   if (Number(headers['content-length']) > limit) return tooLarge()
   const chunks = []
   let size = 0

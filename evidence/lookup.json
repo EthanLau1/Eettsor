@@ -1,0 +1,51 @@
+{
+  "openapi": "3.1.0",
+  "paths": {
+    "/v1/receipts/lookup": {
+      "get": {
+        "operationId": "lookupReceipt",
+        "parameters": [
+          {
+            "name": "protocol",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "chat_completions",
+                "responses",
+                "messages"
+              ],
+              "type": "string",
+              "title": "Protocol"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "security": [
+          {
+            "btauth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "btauth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Bittensor-Signature",
+        "description": "A btauth/1 request signed by a hotkey that spent gamma here."
+      }
+    }
+  },
+  "x-source-sha256": "e026604d2f21a5070771a324acb6dfce6e634876c3c965a0a74ea47299827574"
+}

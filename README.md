@@ -6,7 +6,7 @@
 > **授权必须可以收回。**<br>
 > **已经形成的责任必须延续。**
 
-# Gamma Exit
+# Gamma Exit · V16
 
 **Gamma Exit is building economic continuity infrastructure for autonomous agents on Bittensor.**<br>
 **Gamma Exit 致力于为 Bittensor 上的自主 Agent 构建经济责任连续性基础设施。**
@@ -25,6 +25,24 @@ A 发出了两笔请求，两次响应都丢了。账户共扣了 1,200 微美�
 
 [Download all six slides · 下载六页路演 PDF](Gamma-Exit-Deck.pdf)
 
+## V16 · Three exercises / 三项演练
+
+**One Human. Thousands of Agents.** We want routine handovers to run automatically so people can focus on exceptions. The simulation tests software behaviour. The time a real administrator would spend remains unknown.
+
+**一个人，管理成千上万个 Agent。** 我们希望让系统自动完成日常交接与核账，人只处理异常。本次模拟验证软件行为，真实管理员需要投入多少时间仍待实测。
+
+**Scale test · 规模实验**
+
+Open the [MVP](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/) and select 1,000 agents under Scale test. The browser runs a simulation in memory. In the separate signed SQLite test, 99,300 of 100,000 simulated orders closed automatically. The remaining 500 missing receipts and 200 disputes kept 700 credits reserved. The SQL baseline also had no accounting errors. [Methods and controls](evidence/README.md)
+
+打开[线上工作台](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/)，在「规模实验」选择 1,000 个 Agent。浏览器运行内存模拟。另行开展的本地签名与 SQLite 重启实验中，100,000 笔模拟订单自动核清 99,300 笔，500 笔缺回执，200 笔争议，共保留 700 分。自建 SQL 对照也没有错账。[复现与对照](evidence/README.md)
+
+**集群演练 · Group exercise**
+
+点击「运行集群交接」。父级 A 与三个下级共享 10 分，不能重复分配。B 接手查账后再退出，企业接手，C 的独立授权仍有效。完整工作区可先设置组织预算，选择父级、角色、子网、期限和数量。批量凭据只显示一次。选中身份可批量撤权。暂停会停止依赖分支，恢复使用需重新授权。外部撤权未核实。
+
+Select Run group handover. A and its three descendants share 10 credits. B takes over checks and exits. The organisation assumes responsibility and C retains its independent grant. In the full workspace set the organisation budget first, then choose parent, role, subnet, lifetime and batch size. Batch keys are displayed once. Select grants to revoke in bulk. Pausing stops dependent branches. Issue a fresh grant to resume. External revocation is unverified.
+
 ## Try the handover · 交接实验
 
 All amounts below are simulated microUSD. 1,000,000 microUSD equals 1 USD. No wallet or payment required.<br>
@@ -35,6 +53,15 @@ All amounts below are simulated microUSD. 1,000,000 microUSD equals 1 USD. No wa
 | Two open orders · X、Y 均待查 | 0 | 4,000 | 996,000 |
 | X confirmed, Y missing · X 已核，Y 无回执 | 1,200 | 2,000 | 996,800 |
 | Y finalized at zero · Y 终账为零 | 1,200 | 0 | 998,800 |
+| X 1,200 + Y 700 ≠ 1,200 · Both disputed / 双单争议 | 0 | 4,000 | 996,000 |
+
+**Automatic handover in 30 seconds · 30 秒自动交接**
+
+Choose “Simulate exit and auto-handover”. Grant B 500 separately, spend 100, simulate conflicting charges, retry, supply the final zero bill and spend again. B’s remaining allowance should read 400, 400 and 300. The table above excludes B’s purchases.
+
+选择「模拟 A 退出并自动交接」。单独授予 B 500，消费 100，注入冲突，再试消费，补回零元终账后再消费。B 的剩余额度应依次为 400、400、300。上表不含 B 的独立新单。
+
+**Manual exercise after reset · 重置后逐步演练**
 
 1. Revoke A. The organization takes over while the successor decides. Try another A request.<br>
    撤权后由企业兜底。再次尝试让 A 发起消费。
@@ -80,14 +107,10 @@ These are reproducible fixture results in one process. Independent operators, li
 A gateway, the same original keys, a durable queue and a good reconciliation script may match this workflow. Compare old-agent authorizations after revocation, unsupported clearances, and human steps per handover on identical evidence. No customer savings are claimed.<br>
 原生查单、持久队列、企业网关和自建脚本有可能做到相同结果。我们的可检验价值是把撤权截止点、旧单原委托、接手人、预留及未决依据集中到一份可复算的交接单。应在同一批订单、相同查询权限下对照撤权后违规签发、误结清和人工步骤，企业降本尚未证实。
 
-**One Human. Thousands of Agents.** The goal is to automate routine handovers and reconciliation so people only handle exceptions. V14 focuses on unattended handovers, V15 on delegated authority and shared budgets, and V16 on testing whether one administrator can manage 1,000 agents and 100,000 simulated orders. These are targets for the next phase.
-
-**一个人，管理成千上万个 Agent。** 我们希望让系统自动完成日常交接与核账，人只处理异常。下一阶段，V14 聚焦无人值守交接，V15 聚焦多级授权与共享预算，V16 将验证一名管理员能否管理 1,000 个 Agent 和 100,000 笔模拟订单。这些都是待验证的目标。
-
 ## Reproduce · 本地运行
 
-**Zero-install MVP · 免安装演练**　Use Node.js 24+ and run `node mvp.mjs`. Open the address printed in the terminal. The two-order handover, policy trials, export and slides work offline. Optional n8n and signature labs open the hosted site.<br>
-有 Node.js 24 即可运行 `node mvp.mjs`，在浏览器打开终端显示的地址，无需 npm 安装。双单交接、激励、导出、路演均可离线运行。n8n 与验签入口跳转到在线版。完整本地版本使用以下命令。
+**Zero-install MVP · 免安装演练**　Use Node.js 24+ and run `node mvp.mjs`. Open the address printed in the terminal. Two-order and group handovers, scale replay, policy trials, export and slides work offline. Optional n8n and signature labs open the hosted site.<br>
+有 Node.js 24 即可运行 `node mvp.mjs`，在浏览器打开终端显示的地址，无需 npm 安装。双单与集群交接、规模实验、激励、导出、路演均可离线运行。n8n 与验签入口跳转到在线版。完整本地版本使用以下命令。
 
 ```sh
 npm ci
@@ -114,8 +137,10 @@ For n8n, create a sandbox agent in `/workspace`. POST `{"netuid":34,"order":"job
 [Three-subnet comparison · 三子网对照](tests/multisubnet/) — Send the same order ID with netuid 34, 64 and 51. Each publisher gets a separate hold. Omit netuid only for an unscoped Legacy workflow. The SDK + SQLite reference also passed all 60 three-service checks. No paid orders or measured savings.<br>
 用相同单号分别指定子网 34、64、51，每家独立预留。只有旧版无子网流程才省略 netuid。自建 SQLite 加官方 SDK 同样通过三网 60 项检查。未发起付费订单，尚无工时或金额节省证据。
 
-The n8n sandbox transfers orphaned holds to the organization. An owner selects a synthetic receipt before settling. It cannot prove a live charge. The two-order lab and the n8n sandbox have separate records and expire after 30 days and 24 hours respectively. Export the handover before resetting.<br>
-n8n 沙盒在撤权时把未结订单交给企业。管理员先选择模拟回执，再按单号和金额核销。它无法证明真实扣款。双单演练和 n8n 沙盒分别保存 30 天和 24 小时，互不串账。重置前请先导出交接单。
+`POST /api/delegate` · 使用父级工具密钥作为 `X-Agent-Key`。请求体示例 / Supply the parent's tool key in `X-Agent-Key`. Example body — `{"name":"A1","units":5,"scope":34,"lifetime":600,"automatic":true}`. 返回的子级密钥只展示一次，不得公开。并发冲突返回 RETRY 时，核对状态后用原单号重试。 / Keep the one-time child key private. On RETRY check state and retry the original order ID.
+
+The n8n sandbox transfers orphaned holds to the organization. The local server polls automatic mock receipts every second. Manual mode retains the owner-selected exercise. It cannot prove a live charge. The two-order lab and the n8n sandbox have separate records and expire after 30 days and 24 hours respectively. Export the handover before resetting.<br>
+n8n 沙盒在撤权时把未结订单交给企业。本地服务每秒检查自动模拟回执，手动演练仍可由管理员选择回执。它无法证明真实扣款。双单演练和 n8n 沙盒的访问期分别为 30 天和 24 小时，互不串账。重置前请先导出交接单。
 
 ## Limits · 验证边界
 
@@ -130,13 +155,35 @@ The separate n8n experiment used Subtensor localnet subnet 2 and a mock provider
 
 ---
 
-> **Intelligence can be replaced.**<br>
+> **Agents can disappear.**<br>
 > **Authority must be revocable.**<br>
 > **Obligations must survive.**
 >
-> **智能可以被替换。**<br>
+> **智能体可以消失。**<br>
 > **授权必须可以收回。**<br>
-> **已经形成的责任必须能够延续。**
+> **已经形成的责任必须延续。**
 
 Team **Eettsor** · Member **Ethan**<br>
 团队 **Eettsor**　·　成员 **Ethan**
+
+
+## Deck language requirement · 演示语言要求
+
+The public `/deck` and `/deck#1` links must show Chinese and British English together on all six slides by default. This applies to headings, explanations, results and navigation. Keep both languages in the PDF. Language switches must retain the current slide. Check with `node --test tests/deck.test.js` before publishing.
+
+公开链接 `/deck` 和 `/deck#1` 默认中英同屏，六页标题、正文、结果和导航都要有中文与英式英文。无需参数或手动切换。切换语言保留页码，PDF 同样保留双语。发布前运行 `node --test tests/deck.test.js`，再用原链接检查手机和电脑显示。
+
+## MVP 双语发布要求 / MVP bilingual release checks
+
+首页、签名演练和 n8n 工作区必须持续提供中文和英式英文，页头保留 English (UK) / 中文切换。切换不能重置订单、表单、授权、密钥或演练进度。新增页面和文案须同时交付两种语言。Deck 默认中英同屏。改版或更换入口后也要执行这些检查。
+
+The dashboard, signature demo and n8n workspace must support Chinese and British English (en-GB). Keep the language switch in the header and preserve the current session, forms and permissions. Ship new screens and copy in both languages. Keep the public deck bilingual by default.
+
+Run `node --test tests/bilingual.test.js tests/deck.test.js` before publishing. Check /, /audit and /workspace on mobile and desktop, including ?lang=en and ?lang=zh, then verify the public links again.
+
+
+## 本地验证与路线 · Local verification and roadmap
+
+`npm test` 包含重启、101 单、顺序与退款回归。工作区导出含完整历史，不含密钥。本地 SQLite 在工作区访问到期后保留脱敏历史。托管适配器仅随请求推进，关闭页面后不会持续后台轮询。下一阶段 V17 验证真实服务。欢迎提交脱敏失败样本和复现命令。
+
+`npm test` covers restarts, 101 orders, receipt order and refunds. Workspace exports include full history without keys. Local SQLite keeps a key-free archive after workspace access expires. The hosted adapter advances on requests only. Closing the page stops browser polling. V17 will test a live service. Contributions of redacted failures with reproduction steps are welcome.

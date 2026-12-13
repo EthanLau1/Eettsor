@@ -1,3 +1,4 @@
+import {cluster} from './cluster.js'
 import { exit } from './exit.js'
 import { race } from './race.js'
 export async function session(req,store,input,json){
@@ -15,17 +16,18 @@ export async function session(req,store,input,json){
   if(post){
     const {action,version,sender,reviewer}=input
     if(version!==row.v) return json({error:'STALE'},409)
-    if(!['revoke','accept','probe','buy','lookup','zero','conflict','collude','decline','reset','race'].includes(action)) return json({error:'ACTION'},400)
-    if(action==='race'){
+    if(!['cluster','auto','grant','revoke','accept','probe','buy','lookup','zero','conflict','collude','decline','reset','race'].includes(action)) return json({error:'ACTION'},400)
+    if(action==='cluster') state.cluster=cluster()
+    else if(action==='race'){
       if(![sender,reviewer].every(v=>['clear','hold','dispute','mistake','proof'].includes(v))) return json({error:'POLICY'},400)
       Object.assign(state,{sender,reviewer})
     }else{
-      if(action==='reset') Object.assign(state,{sender:'mistake',reviewer:'proof'})
+      if(action==='reset') Object.assign(state,{cluster:undefined,sender:'mistake',reviewer:'proof'})
       if(action==='collude') Object.assign(state,{sender:'mistake',reviewer:'mistake'})
       try { state.ledger=exit(state.ledger,action) } catch {return json({error:'INVALID_TRANSITION'},409)}
     }
     if(!await store.cas('gx2:'+id,row.v,JSON.stringify(state))) return json({error:'STALE'},409)
   }
   const {ledger,sender,reviewer}=state
-  return json({...ledger,simulation:true,version:row.v+Number(post),sender,reviewer,race:race(sender,reviewer)},200,headers)
+  return json({...ledger,cluster:state.cluster,simulation:true,version:row.v+Number(post),sender,reviewer,race:race(sender,reviewer)},200,headers)
 }

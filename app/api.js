@@ -34,11 +34,12 @@ async function body(request) {
     403,
   )
   check(request.body, 'BODY')
+  const limit = new URL(request.url).pathname==='/api/workspace'?49152:2048
   let size = 0, input = ''
   const decoder = new TextDecoder()
   for await (const bytes of request.body) {
     size += bytes.length
-    check(size <= 2048, 'TOO_LARGE', 413)
+    check(size <= limit, 'TOO_LARGE', 413)
     input += decoder.decode(bytes, {stream:true})
   }
   let parsed
@@ -58,7 +59,7 @@ async function run(req, store, proof) {
   const post = req.method === 'POST'
   const args = post ? await body(req) : {}
   if (path === '/api/exit') return session(req, store, args, json)
-  if (path === '/api/workspace' || path === '/api/gateway')
+  if (path === '/api/delegate' || path === '/api/workspace' || path === '/api/gateway')
     return workspace(req, store, args, json)
   const token = req.headers.get('Idempotency-Key')
   if (post) check(typeof token === 'string' && /^[a-z0-9-]{8,80}$/.test(token), 'IDEMPOTENCY_KEY')

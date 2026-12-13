@@ -1,0 +1,124 @@
+{
+  "proof": {
+    "milliseconds": 4.724291999999991,
+    "total": 100000,
+    "wrongRelease": 0,
+    "falseFreeze": 0,
+    "otherErrors": 0,
+    "examples": []
+  },
+  "mistake": {
+    "milliseconds": 3.881208000000001,
+    "total": 100000,
+    "wrongRelease": 500,
+    "falseFreeze": 0,
+    "otherErrors": 0,
+    "examples": [
+      {
+        "index": 338,
+        "expected": "hold",
+        "actual": "clear",
+        "evidence": {
+          "rid": "r338",
+          "key": "order338",
+          "bills": null
+        }
+      },
+      {
+        "index": 890,
+        "expected": "hold",
+        "actual": "clear",
+        "evidence": {
+          "rid": "r890",
+          "key": "order890",
+          "bills": null
+        }
+      },
+      {
+        "index": 1126,
+        "expected": "hold",
+        "actual": "clear",
+        "evidence": {
+          "rid": "r1126",
+          "key": "order1126",
+          "bills": null
+        }
+      }
+    ]
+  },
+  "dispute": {
+    "milliseconds": 0.8897079999999988,
+    "total": 100000,
+    "wrongRelease": 0,
+    "falseFreeze": 99300,
+    "otherErrors": 500,
+    "examples": [
+      {
+        "index": 0,
+        "expected": "clear",
+        "actual": "dispute",
+        "evidence": {
+          "rid": "r0",
+          "key": "order0",
+          "bills": [
+            {
+              "rid": "r0",
+              "revision": 1,
+              "charge": 0
+            },
+            {
+              "rid": "r0",
+              "revision": 2,
+              "charge": 1
+            },
+            {
+              "rid": "r0",
+              "revision": 2,
+              "charge": 1
+            }
+          ]
+        }
+      },
+      {
+        "index": 2,
+        "expected": "clear",
+        "actual": "dispute",
+        "evidence": {
+          "rid": "r2",
+          "key": "order2",
+          "bills": [
+            {
+              "rid": "r2",
+              "revision": 2,
+              "charge": 1
+            }
+          ]
+        }
+      },
+      {
+        "index": 3,
+        "expected": "clear",
+        "actual": "dispute",
+        "evidence": {
+          "rid": "r3",
+          "key": "order3",
+          "bills": [
+            {
+              "rid": "r3",
+              "revision": 2,
+              "charge": 1
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "baseline": {
+    "milliseconds": 2.0335000000000036,
+    "total": 100000,
+    "wrongRelease": 0,
+    "falseFreeze": 0,
+    "otherErrors": 0,
+    "examples": []
+  }
+}

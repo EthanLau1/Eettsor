@@ -3,7 +3,8 @@ import {readFile, writeFile, mkdir, copyFile} from 'node:fs/promises'
 
 const read = name => readFile('web/'+name,'utf8')
 const base = await read('stage.css')
-const files = {'/index.html':await read('index.html'), '/styles.css':base, '/app.js':await read('stage.js')}
+const files = {'/index.html':await read('index.html'), '/styles.css':base, '/app.js':(await build({entryPoints:['web/stage.js'],inject:['web/language.js'],bundle:true,write:false,target:'es2022'})).outputFiles[0].text}
+files['/scale.js']=(await build({entryPoints:['web/scale.js'],bundle:true,write:false,target:'es2022'})).outputFiles[0].text
 for (const name of ['audit','workspace']) {
   const result = await build({entryPoints:['web/'+name+'.js'], bundle:true, write:false, target:'es2022'})
   files['/'+name+'.js'] = result.outputFiles[0].text

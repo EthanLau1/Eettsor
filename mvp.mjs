@@ -16,6 +16,9 @@ const store = {
 }
 const port = Number(process.env.PORT || 4178), origin = 'http://127.0.0.1:'+port
 const files = new Map([['/app.js',['stage.js','text/javascript']],['/styles.css',['stage.css','text/css']]])
+files.set('/scale.js',['scale.js','text/javascript'])
+for (const module of ['replay','authority','obligations','services','flow','review','ledger','reconciliation'])
+  files.set('/app/'+module+'.js',['../app/'+module+'.js','text/javascript'])
 for (const path of ['/','/deck','/deck/']) files.set(path,['index.html','text/html'])
 createServer(async (req,res)=>{
   const end = (code,body='') => {res.statusCode=code;res.end(body)}
@@ -31,7 +34,8 @@ createServer(async (req,res)=>{
     if (req.method==='GET' && files.has(path)) {
       const [name,type] = files.get(path)
       res.setHeader('Content-Type',type+'; charset=utf-8')
-      return end(200,readFileSync(new URL('./web/'+name,import.meta.url)))
+      const read=file=>readFileSync(new URL('./web/'+file,import.meta.url),'utf8')
+      return end(200,(name==='stage.js'?read('language.js').replace(/^export /gm,'')+'\n':'')+read(name))
     }
     if (path!=='/api/exit' || !['GET','POST'].includes(req.method)) return end(404)
     let body=''

@@ -12,7 +12,7 @@ function fixtures(amount) {
     ['dispute', { rid, bills: [bill], delta: amount + 1 }], ['dispute', { signed: 2, recorded: 1 }],
   ]
 }
-function decide(policy, e) {
+export function decide(policy, e) {
   if (kinds.includes(policy)) return policy
   if (policy === 'mistake' && e.key && e.bills === null) return 'clear'
   if (e.signed !== e.recorded) return policy === 'baseline' ? 'hold' : 'dispute'

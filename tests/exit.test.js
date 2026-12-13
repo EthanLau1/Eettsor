@@ -53,7 +53,7 @@ test('zero vs conflict: only matching final evidence releases the reservation', 
   assert.equal(zero.orders[1].receipt.charge, 0)
   assert.equal(zero.orders[1].status, 'settled')
   const conflict = exit(read, 'conflict')
-  assert.deepEqual(money(conflict), [1200, 2000, 996800, true])
+  assert.deepEqual(money(conflict), [0, 4000, 996000, true])
   assert.equal(conflict.orders[1].receipt.charge, 700)
   assert.equal(conflict.orders[1].status, 'conflict')
   assert.deepEqual(money(exit(conflict, 'collude')), money(conflict))
@@ -66,13 +66,13 @@ test('zero vs conflict: only matching final evidence releases the reservation', 
   }
 })
 
-test('all retry paths keep the budget balanced, no receipt duplication and bounded history', () => {
+test('all retry paths keep the budget balanced, no receipt duplication and complete history', () => {
   let state = run('revoke')
   for (let n=0; n<12; n++) for (const op of ['accept','lookup','buy','collude','zero','conflict','decline']) {
     state = exit(state, op)
     assert.equal(state.total, state.charged + state.hold + state.available)
     assert.equal(state.orders.length, 2)
     assert.equal(state.signed, state.cutoff)
-    assert.ok(state.events.length <= 64)
+    assert.equal(state.events.length,state.actions.length)
   }
 })

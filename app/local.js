@@ -1,3 +1,4 @@
+import { advance } from './workspace.js'
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
@@ -20,8 +21,46 @@ export function localStore(path = process.env.GE_DB || join(root, 'gamma-exit.sq
   const update = db.prepare(
     'UPDATE sessions SET data = ?, v = v + 1 WHERE k = ? AND v = ? AND expires > ?',
   )
-  const prune = db.prepare('DELETE FROM sessions WHERE expires <= ?')
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS history (
+      id INTEGER PRIMARY KEY, archived INTEGER, kind TEXT, data TEXT
+    );
+    CREATE TRIGGER IF NOT EXISTS keep_exit BEFORE DELETE ON sessions
+    WHEN old.k LIKE 'gx2:%'
+    BEGIN
+      INSERT INTO history(archived,kind,data) VALUES(old.expires,'exit',old.data);
+    END;
+  `)
+  const prune = db.prepare("DELETE FROM sessions WHERE expires <= ? AND k NOT LIKE 'owner:%'")
+  const owners=db.prepare("SELECT k,data,v,expires FROM sessions WHERE k LIKE 'owner:%'")
+  const archive=db.prepare("INSERT INTO history(archived,kind,data) VALUES(?,?,?)")
+  const remove=db.prepare('DELETE FROM sessions WHERE k=? AND v=?')
+  const outstanding=db.prepare("SELECT id,data FROM history WHERE kind='tracking'")
+  const progress=db.prepare("UPDATE history SET data=?,kind=? WHERE id=? AND data=?")
+  const kind=s=>s.orders.some(o=>o.readyAt&&o.status==='pending')?'tracking':'workspace'
+  function tick(now=Date.now()) {
+    for(const row of outstanding.all()){
+      const s=JSON.parse(row.data)
+      if(advance(s,now))progress.run(JSON.stringify(s),kind(s),row.id,row.data)
+    }
+    for(const row of owners.all()){
+      const s=JSON.parse(row.data)
+      if(row.expires<=now){
+        for(const a of s.agents) {delete a.secret; a.until=now}
+        advance(s,now)
+        db.exec('BEGIN IMMEDIATE')
+        try {
+          if(remove.run(row.k,row.v).changes) archive.run(now,kind(s),JSON.stringify(s))
+          db.exec('COMMIT')
+        }catch(e){db.exec('ROLLBACK'); throw e}
+      }else if(advance(s,now)) update.run(JSON.stringify(s),row.k,row.v,now)
+    }
+  }
+  tick()
   prune.run(Date.now())
+  const worker=setInterval(()=>{
+    try { tick() } catch(e) { console.warn('Deferred reconciliation / 稍后重试',e.code) }
+  },1000).unref()
   const timer = setInterval(() => {
     try {
       prune.run(Date.now())
@@ -30,6 +69,7 @@ export function localStore(path = process.env.GE_DB || join(root, 'gamma-exit.sq
     }
   }, 60_000).unref()
   return {
+    tick,
     load(key) {
       const row = load.get(key, Date.now())
       return row ? { ...row } : null
@@ -41,6 +81,7 @@ export function localStore(path = process.env.GE_DB || join(root, 'gamma-exit.sq
       return update.run(data, key, expectedV, Date.now()).changes === 1
     },
     close() {
+      clearInterval(worker)
       clearInterval(timer)
       if (db.isOpen) db.close()
     },
