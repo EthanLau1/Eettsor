@@ -17,26 +17,64 @@ Team · 团队：**Eettsor**
 **Gamma Exit is building economic continuity infrastructure for autonomous agents on Bittensor.**<br>
 **Gamma Exit 致力于为 Bittensor 上的自主 Agent 构建经济责任连续性基础设施。**
 
-Teams need to be able to revoke an agent’s spending authority at any time. Every open order must still have someone responsible for checking the original receipts and accounting for the charge.
+## Start here · 项目导览
 
-企业需要随时收回 Agent 的消费授权。即使 Agent 已经退出，每笔未结订单仍须有人负责跟进，直到依据原始回执核清费用。
+<details>
+<summary><strong>Who follows up when an agent leaves? · Agent 退出后，谁来核清旧账？</strong></summary>
 
-**Simulation · 模拟演练**　No wallet or payment required. / 无需钱包或付款。
+**The handover problem · 交接难题**
 
-Agent A sent two requests. Both responses disappeared. The account shows a total charge of 1,200 microUSD. Could you prove which order incurred the charge before B takes over?
+A team may need to stop an agent from placing new orders at any time. Revoking access leaves one question open. Who will check the original receipts and reconcile each outstanding charge?
 
-A 发出了两笔请求，两次响应都丢了。账户共扣了 1,200 微美元。B 接手前，你能证明是哪一笔扣了钱吗？
+企业需要随时收回 Agent 的下单权限。撤权后，谁来逐笔核对原始回执，查清每笔未结订单的费用？
 
-The total alone cannot tell you. Check each original receipt. Keep the funds reserved for any order whose charge is unknown.
+**How Gamma Exit handles it · Gamma Exit 如何处理**
 
-仅凭总额无法判断。逐笔查原始回执，费用未确定前，保留该笔订单的预留款。
+In the simulation, the organisation takes responsibility for open orders when A loses access. B can accept the reconciliation work without inheriting A’s spending authority.
 
-[Try the MVP · 双单演练](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/) · [Demo deck · 六页路演](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/deck#1) · [n8n sandbox · 工具沙盒](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/workspace) · [Signature lab · 签名演练](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/audit)
+在模拟演练中，A 的权限被撤销后，企业先接管未结订单。B 可以接手核账，但不会继承 A 的消费权限。
 
-[检查示例旧单 · Inspect a sample order](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/workspace?example=1) · [Download all six slides · 下载六页路演 PDF](Gamma-Exit-Deck.pdf)
+</details>
 
-**Open any heading for details. Select it again to close.**<br>
-**点击下方任一标题展开详情，再次点击收起。**
+<details>
+<summary><strong>Which order was charged? · 两次响应都丢了，哪笔订单扣了钱？</strong></summary>
+
+**Scenario · 场景**
+
+Agent A submits orders X and Y but receives neither response. The account shows a total charge of **1,200 microUSD**. Before B takes over, can you tell which order incurred the charge?
+
+Agent A 提交了 X 和 Y 两笔订单，两次响应都丢了。账户显示共扣了 **1,200 微美元**。B 接手前，能判断是哪笔订单扣了钱吗？
+
+**What the receipts prove · 回执能证明什么**
+
+The total alone cannot identify the order. If X’s receipt confirms 1,200 microUSD and Y’s receipt is missing, record the charge against X and keep Y’s funds reserved. Release Y’s hold once its final receipt confirms a zero charge.
+
+仅凭总额无法判断。若 X 的回执确认扣费 1,200 微美元，而 Y 的回执仍未查到，就把费用记在 X 名下，继续为 Y 预留资金。等 Y 的最终回执确认扣费为零，再释放这笔预留款。
+
+</details>
+
+<details>
+<summary><strong>Try the MVP, explore the tools or view the deck · 体验 MVP、使用工具与查看路演资料</strong></summary>
+
+**Simulations · 模拟演练**<br>
+No wallet or payment required. / 无需钱包或付款。
+
+- [Try the two-order handover · 演练双单交接](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/)
+- [Inspect a sample order · 检查示例旧单](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/workspace?example=1)
+
+**Tools · 工具**
+
+- [n8n sandbox · n8n 工具沙盒](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/workspace)
+- [Signature lab · 签名演练](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/audit)
+
+**Presentation · 路演资料**
+
+- [View the six-slide deck · 在线查看六页路演](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/deck#1)
+- [Download the PDF · 下载六页路演 PDF](Gamma-Exit-Deck.pdf)
+
+</details>
+
+## Handover and reconciliation · 交接与核账演练
 
 <details>
 <summary><strong>01 · Inspect a handover · 检查一笔旧单的交接状态</strong></summary>
@@ -58,9 +96,9 @@ In the [workspace](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/work
 
 **Automatic handover · 自动交接**
 
-Choose “Simulate exit and auto-handover”. Grant B 500 separately, spend 100, simulate conflicting charges, retry, supply the final zero bill and spend again. B’s remaining allowance should read 400, 400 and 300. The table above excludes B’s purchases.
+Choose “Simulate exit and auto-handover”. Grant B 500 separately, spend 100, simulate conflicting charges, retry, supply the final zero bill and spend again. B’s remaining allowance should read 400, 400 and 300. The ledger in section 03 excludes B’s purchases.
 
-选择「模拟 A 退出并自动交接」。单独授予 B 500，消费 100，注入冲突，再试消费，补回零元终账后再消费。B 的剩余额度应依次为 400、400、300。上表不含 B 的独立新单。
+选择「模拟 A 退出并自动交接」。单独授予 B 500，消费 100，注入冲突，再试消费，补回零元终账后再消费。B 的剩余额度应依次为 400、400、300。第 03 节的账本不含 B 的独立新单。
 
 **Manual exercise after reset · 重置后逐步演练**
 
@@ -115,6 +153,8 @@ Open the [MVP](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/) and se
 打开[线上工作台](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/)，在「规模实验」选择 1,000 个 Agent。浏览器运行内存模拟。另行开展的本地签名与 SQLite 重启实验中，100,000 笔模拟订单自动核清 99,300 笔，500 笔缺回执，200 笔争议，共保留 700 分。自建 SQL 对照也没有错账。[复现与对照](evidence/README.md)
 
 </details>
+
+## Design and alternatives · 设计依据与替代方案
 
 <details>
 <summary><strong>06 · Why Bittensor? · 为什么从 Bittensor 切入</strong></summary>
@@ -181,6 +221,8 @@ A gateway, the same original keys, a durable queue and a good reconciliation scr
 **什么情况下值得买？** 用同一批超时订单比较两种流程，统计无人跟进的订单数、重复扣费金额和核账工时。只有预计节省的成本超过接入费和订阅费，才值得开展付费试点。目前尚未验证付费意愿。
 
 </details>
+
+## Setup and verification · 本地运行与验证
 
 <details>
 <summary><strong>10 · Run locally or offline · 本地运行与离线打包</strong></summary>
@@ -301,6 +343,8 @@ The separate n8n experiment used Subtensor localnet subnet 2 and a mock provider
 `npm test` covers restarts, 101 orders, receipt order and refunds. Workspace exports include full history without keys. Local SQLite keeps a key-free archive after workspace access expires. The hosted adapter advances on requests only. Closing the page stops browser polling. Field evidence, a specialist agent and independent replacement remain unverified.
 
 </details>
+
+## Vision, release checks and authorship · 项目愿景、发布检查与原创声明
 
 <details>
 <summary><strong>16 · From Bittensor to the agent economy · 从 Bittensor 到智能体经济</strong></summary>
