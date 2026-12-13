@@ -404,6 +404,10 @@ Gamma Exit was conceived and led by Ethan, who is responsible for the product vi
 
 Gamma Exit 由 Ethan 原创构思并主导，负责产品愿景、核心理念、设计决策及项目整体方向。
 
+AI tools, assisted with technical research, architecture exploration, software development, testing and documentation.
+
+AI 工具参与了技术研究、架构探索、软件开发、测试及文档编写。
+
 Ethan retains final decision-making authority and responsibility for the project.
 
 Ethan 对项目拥有最终决策权并承担项目责任。
