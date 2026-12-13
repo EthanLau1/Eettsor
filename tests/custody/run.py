@@ -266,7 +266,8 @@ def lab(stack):
         handoff["orders"][0]["origin"] == actor
         and handoff["orders"][0]["handler"] == second["id"]
     )
-    final = control(gateway, action="settled", agent=second["id"], order="from-n8n")
+    evidence = control(gateway, action="receipt", agent=second["id"], order="from-n8n", charged=control(provider)["charged"])
+    final = control(gateway, action="settled", agent=second["id"], order="from-n8n", receipt=evidence["orders"][0]["receipt"]["id"])
     assert final["orders"][0]["status"] == "settled" and final["agents"][1]["left"] == 1
     print("old order reconciled once, new agent budget unchanged", flush=True)
 

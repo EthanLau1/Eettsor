@@ -109,20 +109,22 @@ function Modal({ title, children, close }) {
 }
 function Handover({ s, run, busy, setModal, scene }) {
   const order = s.ledger.orders[0]
-  const stage = !s.revoked ? 0 : !s.accepted ? 1 : 2
+  const step = !s.revoked ? 1 : !s.attempts ? 2 : !s.accepted ? 3 :
+    !order.checks ? 4 : !s.allowance ? 5 : s.ledger.orders.length === 1 ? 6 : 7
+  const stage = step <= 2 ? 0 : step <= 4 ? 1 : 2
   const blocked = s.risk || s.ledger.frozen
   const closed =
     s.closed && s.allowance > 0 && s.ledger.orders.some((o) => o.owner === 'B' && o.status === 'settled')
   let title, detail, btn, action, secondary
   if (!s.revoked) {
-    title = '撤销 A 的调用权限'
-    detail = '停止签发新请求。撤销前的超时订单仍需核对，不会自动取消。'
-    btn = '撤销权限'
+    title = '先停止 A 发起新订单'
+    detail = 'A 有一笔订单超时了，费用还没确认。点击撤权，阻止 A 通过这个入口继续下单，同时保留旧单。'
+    btn = '撤销 A 的权限'
     action = () => run('revoke')
   } else if (!s.attempts) {
     title = '验证旧权限已失效'
-    detail = '以 A 的旧委托再次申请签名，检查请求是否在发出前被拒绝。'
-    btn = '测试 A 新请求'
+    detail = '撤权已记录。现在让 A 再试一次。看到请求被拦截，就说明这个入口已停用。'
+    btn = '测试 A 能否下单'
     action = () => run('probe-a')
   } else if (!s.accepted) {
     title = s.declined ? '待办暂由负责人保管' : '让 B 接收在途任务'
@@ -137,7 +139,7 @@ function Handover({ s, run, busy, setModal, scene }) {
       )
   } else if (!order.checks) {
     title = '核对 A 的最后一笔订单'
-    detail = '按原业务号查询回执。可在下方切换情景，不会重发旧请求。'
+    detail = 'B 已接手跟进。点击核对，查询原订单是否扣费，不会重复下单。可在下方展开订单切换情景。'
     btn = '核对旧单'
     action = () => run('reconcile', { scenario: scene })
   } else if (blocked) {
@@ -154,7 +156,7 @@ function Handover({ s, run, busy, setModal, scene }) {
     action = () => setModal('grant')
   } else if (s.ledger.orders.length === 1) {
     title = '验证 B 的新委托'
-    detail = '新单单独预留 $0.002000，模拟完成后按实际费用入账。'
+    detail = 'B 已获得独立额度。试着下一单，单独预留 $0.002000，模拟完成后按实际费用入账。'
     btn = '用 B 发新单'
     action = () => run('new', { job: 'job-b-1' })
   } else {
@@ -169,11 +171,11 @@ function Handover({ s, run, busy, setModal, scene }) {
     <section className="panel hand">
       <div className="row head">
         <div className="flex">
-          <h2>权限交接</h2>
-          <span className="count">0{stage + 1} / 03</span>
+          <h2>交接演练</h2>
+
         </div>
         <div className="steps">
-          {['撤销原权限', '接收待办', '核账与授权'].map((x, i) => (
+          {['撤销原权限', '接手核账', '授权验证'].map((x, i) => (
             <span key={x} className={i <= stage ? 'lit' : ''}>
               <b>{i < stage || closed ? <Check size={14} /> : i + 1}</b>
               {x}
@@ -189,12 +191,13 @@ function Handover({ s, run, busy, setModal, scene }) {
               <ArrowRightLeft size={27} />
             </span>
           </div>
-          <small>同一企业 hotkey</small>
+          <small>共用企业账户</small>
         </div>
         <Agent s={s} />
       </div>
-      <div className={'directive ' + (blocked ? 'warning' : closed ? 'done' : '')}>
+      <div aria-live="polite" className={'directive ' + (blocked ? 'warning' : closed ? 'done' : '')}>
         <div>
+          <div className="guideIndex">{blocked && order.checks && s.accepted ? '已暂停 · 请核查' : step === 7 ? '交接复核' : '第 ' + step + ' 步 / 共 6 步'}</div>
           <strong>{title}</strong>
           <p>{detail}</p>
         </div>
@@ -594,12 +597,16 @@ function App() {
         </div>
         {tab === 'home' ? (
           <>
+            <p className="brief">你是账户负责人。让 A 停止花钱，把旧单交给 B，再决定 B 能花多少。<span>模拟演练 · 不扣真钱</span></p>
             <Handover {...props} />
+            <details className="evidence">
+              <summary>查看订单、余额与操作记录 · 切换模拟情景</summary>
             <div className="grid">
               <Orders {...props} />
               <Balance s={s} />
             </div>
             <Events s={s} open={() => go('audit')} />
+            </details>
           </>
         ) : (
           <Audit {...props} />
@@ -737,4 +744,4 @@ function App() {
     </>
   )
 }
-createRoot(document.getElementById('root')).render(new URLSearchParams(location.search).has('stage') || location.hash === '#demo' ? <App /> : <Workspace />)
+createRoot(document.getElementById('root')).render(location.pathname === '/audit' || new URLSearchParams(location.search).has('stage') || location.hash === '#demo' ? <App /> : <Workspace />)

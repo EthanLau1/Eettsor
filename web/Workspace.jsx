@@ -6,7 +6,7 @@ const labels = {
   CREATE:'已授权', REVOKE:'已撤权', ALLOW:'已预留', DENY_REVOKED:'撤权拦截', DENY_LIMIT:'额度或订单数超限',
   DENY_DUPLICATE:'订单冲突', REPLAY:'重复请求，未新增预留', transfer:'已交接', released:'已释放', settled:'已结算',
   NAME_TAKEN:'名称已存在，请换一个名称', RETRY:'状态有变，请刷新重试', INVALID_AGENT:'请检查名称、额度，最多 12 个 Agent',
-  SESSION_EXPIRED:'会话过期，请刷新页面', pending:'待核对',
+  receipt:'已生成模拟回执',SESSION_EXPIRED:'会话过期，请刷新页面', pending:'待核对',
 }
 async function request(body, secret) {
   const res = await fetch(secret ? '/api/gateway' : '/api/workspace', body ? {
@@ -54,11 +54,11 @@ export default function Workspace() {
   }
   useEffect(()=>{run()},[])
   const active = s.agents.filter(a=>!a.revoked)
-  const find = id => s.agents.find(a=>a.id===id)
+  const find = id => id==='owner'?{name:'企业'}:s.agents.find(a=>a.id===id)
   const pending = s.orders.filter(o=>o.status==='pending')
   const test = {order,units:Number(qty)}
   return <div className="gx">
-    <div className="gx-head"><strong>◩　Gamma Exit</strong><a href="https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/deck">查看演示 ↗</a></div>
+    <div className="gx-head"><strong>◩　Gamma Exit</strong><a href="/">双单交接</a><a href="/audit">签名演练</a><a href="/deck">查看演示</a></div>
     <main>
       <small>BITTENSOR　/　SN34 YUGOS　·　测试工作区</small>
       <div className="gx-row"><h1>Agent 权限管理</h1><button disabled={busy} onClick={()=>run()}><RefreshCw size={15}/>刷新记录</button></div>
@@ -101,9 +101,11 @@ export default function Workspace() {
             {s.orders.map(o=><div className="gx-order" key={o.order}>
               <b>{o.order} · {o.units} 积分</b>
               <p>原授权 {find(o.origin).name}　/　跟进 {find(o.handler).name}　·　{labels[o.status]}</p>
-              {o.status==='pending' && (find(o.handler).revoked ?
-                active.length ? active.map(a=><button key={a.id} disabled={busy} onClick={()=>run({action:'transfer',agent:a.id,order:o.order})}>交给 {a.name} 跟进</button>) : <p>请先添加接手的 Agent，再交接旧单。</p>
-                : ['settled','released'].map(action=><button key={action} disabled={busy} onClick={()=>run({action,agent:o.handler,order:o.order})}>{action==='settled'?'确认模拟扣费':'确认未扣费'}</button>))}
+              {o.status==='pending' && <>
+                {(o.handler==='owner'||find(o.handler).revoked) && active.map(a=><button key={a.id} disabled={busy} onClick={()=>run({action:'transfer',agent:a.id,order:o.order})}>交给 {a.name} 跟进</button>)}
+                {o.receipt ? <button disabled={busy} onClick={()=>run({action:o.receipt.charged?'settled':'released',agent:o.handler,order:o.order,receipt:o.receipt.id})}>按模拟回执核销 · 扣 {o.receipt.charged} 分</button>
+                : [o.units,0].map(charged=><button key={charged} disabled={busy} onClick={()=>run({action:'receipt',agent:o.handler,order:o.order,charged})}>模拟回执 · 扣 {charged} 分</button>)}
+              </>}
             </div>)}
           </section>
         </div>

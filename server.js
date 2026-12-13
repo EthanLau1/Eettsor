@@ -7,7 +7,9 @@ const port = Number(process.env.PORT || 4178)
 const store = localStore()
 const proof = process.env.GE_ENGINE === 'edge' ? await import('./app/edge-proof.js') : localProof()
 const assets = new Map([
-  ['/', ['index.html', 'text/html']],
+  ...['/', '/deck', '/deck/', '/audit', '/workspace'].map(p=>[p,['index.html','text/html']]),
+  ['/legacy.js',['legacy.js','text/javascript']],
+  ['/legacy.css',['legacy.css','text/css']],
   ['/index.html', ['index.html', 'text/html']],
   ['/app.js', ['app.js', 'text/javascript']],
   ['/styles.css', ['styles.css', 'text/css']],
@@ -49,7 +51,9 @@ async function route(req) {
   if (method !== 'GET' && method !== 'HEAD') return new Response('Method not allowed', { status: 405 })
   const [file, type] = asset
   const body = await readFile(new URL('./dist/web/' + file, import.meta.url))
-  return new Response(body, { headers: { 'Content-Type': type + '; charset=utf-8' } })
+  const legacy=['/audit','/workspace'].includes(target.pathname)
+  const content=legacy ? body.toString().replace('/app.js','/legacy.js').replace('/styles.css','/legacy.css') : body
+  return new Response(content, { headers: { 'Content-Type': type + '; charset=utf-8' } })
 }
 
 const server = createServer(async (req, res) => {

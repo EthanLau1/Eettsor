@@ -31,8 +31,14 @@ export async function workspace(req, store, input, json) {
       (req.url.startsWith('https:') ? '; Secure' : '') })
   }
   const s = JSON.parse(row.data)
+  const company = {id:'owner',name:'企业'}
+  const takeOver = id => {
+    for (const o of s.orders) if (o.status==='pending' && o.handler===id) o.handler=company.id
+  }
+  // Older sessions may have stranded orders with a revoked handler.
+  for (const a of s.agents) if (a.revoked) takeOver(a.id)
   if (!post) return json(project(s))
-  const agent = s.agents.find(a => external ? a.secret === token : a.id === input.agent)
+  const agent = !external && input.agent===company.id ? company : s.agents.find(a => external ? a.secret === token : a.id === input.agent)
   const record = (a, event, order) => {
     s.events.unshift({ at: Date.now(), agent: a.name, event, order })
     s.events.length = Math.min(60, s.events.length)
@@ -68,17 +74,24 @@ export async function workspace(req, store, input, json) {
   } else {
     requireThat(agent && !agent.revoked, 'INACTIVE')
     if (input.action === 'revoke') {
+      requireThat(agent !== company, 'INVALID_ACTION')
       agent.revoked = true
+      takeOver(agent.id)
       record(agent, 'REVOKE')
     } else {
       const o = s.orders.find(x => x.order === input.order)
       requireThat(o?.status === 'pending', 'NOT_PENDING')
-      const owner = s.agents.find(a => a.id === o.handler)
       if (input.action === 'transfer') {
-        requireThat(owner.revoked, 'REVOKE_FIRST')
+        requireThat(o.handler === company.id && agent !== company, 'REVOKE_FIRST')
         o.handler = agent.id
+      } else if (input.action === 'receipt') {
+        requireThat(agent.id === o.handler && !o.receipt && [0,o.units].includes(input.charged), 'INVALID_RECEIPT')
+        o.receipt = {id:uuid(), order:o.order, units:o.units, charged:input.charged, simulation:true}
       } else {
-        requireThat(agent === owner && ['settled','released'].includes(input.action), 'INVALID_ACTION')
+        requireThat(agent.id === o.handler && ['settled','released'].includes(input.action), 'INVALID_ACTION')
+        const r = o.receipt
+        requireThat(r && input.receipt === r.id && r.order === o.order && r.units === o.units &&
+          r.charged === (input.action === 'settled' ? o.units : 0), 'RECEIPT_REQUIRED')
         o.status = input.action
         if (o.status === 'released') s.agents.find(a => a.id === o.origin).left += o.units
       }

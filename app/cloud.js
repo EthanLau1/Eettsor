@@ -1,6 +1,6 @@
 import { api } from './api.js'
 import * as proof from './edge-proof.js'
-import { page, script, style } from 'virtual:web'
+import { page, script, style, legacy, classic } from 'virtual:web'
 
 export function storage(db) {
   const stmt = (sql, ...params) => db.prepare(sql).bind(...params)
@@ -27,16 +27,12 @@ export default {
   async fetch(request, env) {
     const p = new URL(request.url).pathname
     if (p.startsWith('/api/')) return api(request, storage(env.DB), proof)
-    if (DECK_HTML && (p === '/deck' || p === '/deck/'))
-      return new Response(DECK_HTML, {
-        headers: {
-          'Content-Type': 'text/html; charset=utf-8',
-          'X-Content-Type-Options': 'nosniff',
-          'Referrer-Policy': 'no-referrer',
-          'Cache-Control': 'no-cache',
-        },
-      })
+    const old=page.replace('/app.js','/legacy.js').replace('/styles.css','/legacy.css')
     const entry = new Map([
+      ...['/deck','/deck/'].map(path=>[path,[page,'text/html']]),
+      ...['/audit','/workspace'].map(path=>[path,[old,'text/html']]),
+      ['/legacy.js',[legacy,'text/javascript']],
+      ['/legacy.css',[classic,'text/css']],
       ['/', [page, 'text/html']],
       ['/index.html', [page, 'text/html']],
       ['/styles.css', [style, 'text/css']],

@@ -1,3 +1,4 @@
+import { session } from './session.js'
 import { workspace } from './workspace.js'
 import { allowed, begin, prepare, complete, view, audit, limits, Refusal } from './flow.js'
 import { review } from './review.js'
@@ -71,6 +72,7 @@ async function run(req, store, proof) {
   check(['GET', 'POST'].includes(req.method), 'METHOD', 405)
   const post = req.method === 'POST'
   const args = post ? await body(req) : {}
+  if (path === '/api/exit') return session(req, store, args, json)
   if (path === '/api/workspace' || path === '/api/gateway')
     return workspace(req, store, args, json)
   const token = req.headers.get('Idempotency-Key')
