@@ -209,3 +209,33 @@ test('read-only n8n check follows A, never grants owner access, expires on reset
   await h.request('demo/reset', a, {})
   assert.equal((await check()).status, 410)
 })
+
+test('independent workspace gates tools, holds old orders and delegates follow-up without giving away funds', async t => {
+  const store = localStore(':memory:')
+  t.after(()=>store.close())
+  async function send(path, headers, body) {
+    const options = body ? {method:'POST', headers:{...headers,'content-type':'application/json'},body:JSON.stringify(body)} : {headers}
+    const res = await api(new Request('https://demo.test/api/'+path,options),store,edge)
+    return {...await res.json(), cookie:res.headers.get('set-cookie')?.split(';')[0]}
+  }
+  const {cookie}=await send('workspace')
+  const owner=body=>send('workspace',{cookie},body)
+  const a=await owner({action:'create',name:'first',units:10})
+  const tool=(order,units)=>send('gateway',{'X-Agent-Key':a.secret},{order,units})
+  assert.equal((await tool('one',8)).decision,'ALLOW')
+  assert.equal((await tool('one',8)).decision,'REPLAY')
+  assert.equal((await tool('two',3)).decision,'DENY_LIMIT')
+  assert.equal((await owner()).agents[0].secret,undefined)
+  assert.equal((await send('workspace')).agents.length,0)
+  assert.equal((await send('workspace',{'X-Agent-Key':a.secret},{action:'revoke',agent:a.agents[0].id})).error,'SESSION_EXPIRED')
+  const b=await owner({action:'create',name:'second',units:2})
+  const transfer={action:'transfer',order:'one',agent:b.agents[1].id}
+  assert.equal((await owner(transfer)).error,'REVOKE_FIRST')
+  await owner({action:'revoke',agent:a.agents[0].id})
+  assert.equal((await tool('three',1)).decision,'DENY_REVOKED')
+  assert.equal((await owner(transfer)).orders[0].handler,transfer.agent)
+  const final=await owner({...transfer,action:'released'})
+  assert.equal(final.agents[0].left,10)
+  assert.equal(final.agents[1].left,2)
+  assert.equal((await owner({...transfer,action:'settled'})).error,'NOT_PENDING')
+})

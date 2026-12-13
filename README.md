@@ -23,7 +23,16 @@
 
 **为什么市场需要它？** 我们假设，共用一个付费账户的团队在更换 Agent 时，愿意为不中断其他任务、减少重复扣费和缩短对账时间付费。
 
-[打开演练](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/)
+[打开 Agent 管理台](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/) · [看案例演示](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/deck)
+
+### 用自己的 n8n 助手测试
+
+1. 填名称和积分上限，例如翻译助手、100。点「添加并授权」，保存仅显示一次的沙盒密钥到 n8n 的 Header Auth 凭据。每个工作区 24 小时有效，最多 12 个 Agent 和 100 笔订单。不要填真实密钥。
+2. 在 [n8n AI Agent 的 HTTP Request 工具](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.httprequest/) 选 POST，粘贴页面提供的 URL。认证选 Generic Credential Type → Header Auth，Name 填 `X-Agent-Key`，Value 用上一步的密钥。启用 Send Body，选择 JSON → Using JSON，粘贴 `{"order":"job-1","units":5}`。
+3. 执行节点，管理台点「刷新记录」。只有 `ALLOW` 新增预留，`REPLAY` 不重复扣减。撤权后重试应得到 `DENY_REVOKED`。关闭配置，添加第二个助手，在旧单上指定跟进人，再由负责人按模拟结果核销。
+4. 管理台调用 `/api/workspace` 管理本浏览器的独立账本。外部工具只能通过 `POST /api/gateway` 申请测试积分。没有实际支付或外部签名。真实接管要求先吊销既有直连凭证，隔离签名服务并限制其他付款渠道，单独配置这个工具无法保证全局撤权。
+
+### 独立演练
 
 **第一次使用不用连接钱包。** 打开工作台，你会看到 A 有一笔已超时的模拟订单。撤销 A 的权限并测试拦截，让 B 接收待办、核对旧单。只有需要 B 发起新消费时，才单独授予额度。
 
@@ -64,7 +73,7 @@ npm test
 GE_ENGINE=edge npm start
 ```
 
-打开 [本地工作台](http://127.0.0.1:4178/)。首次访问会创建演练。切换签名实现前先停止当前服务，重启后重置演练，以免同一份报告混用两套开发身份。
+打开 [本地工作台](http://127.0.0.1:4178/)。首页是自建工作区。访问 [预设案例](http://127.0.0.1:4178/#demo) 进入以下演练。切换签名实现前先停止当前服务，重启后重置演练，以免同一份报告混用两套开发身份。
 
 要运行默认的 Bittensor SDK 版本，先完成上面的依赖安装和构建，再在 POSIX 环境中执行以下命令。推荐 Python 3.12。
 

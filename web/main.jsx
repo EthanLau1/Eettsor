@@ -1,3 +1,4 @@
+import Workspace from './Workspace.jsx'
 import React, { useEffect, useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -452,49 +453,6 @@ function Audit({ s, run, busy }) {
     </>
   )
 }
-function Connect({ s }) {
-  const [url, setUrl] = useState('')
-  const [note, setNote] = useState('')
-  async function check() {
-    try {
-      let target = url
-      if (!target) {
-        const res = await fetch('/api/demo/connect', {
-          method: 'POST', body: '{}',
-          headers: { 'Content-Type': 'application/json', 'X-Handoff': s.id, 'Idempotency-Key': crypto.randomUUID() },
-        })
-        if (!res.ok) throw Error()
-        target = location.origin + (await res.json()).path
-        setUrl(target)
-      }
-      const result = await fetch(target)
-      if (!result.ok) throw Error()
-      setNote((await result.json()).decision === 'ALLOW' ? 'ALLOW · A 可申请' : 'DENY · A 已被拦截')
-    } catch {
-      setNote('未能验证，请刷新重试。链接过期后请重新开始演练。')
-    }
-  }
-  return (
-    <details className="connect" open={location.hash === '#connect' || undefined}>
-      <summary>接入已有 Agent · 用 n8n 测试权限</summary>
-      <p>把你的翻译助手当作 A。这里仅查询模拟权限，不发订单、不扣款，无需钱包。</p>
-      <b>1　生成只读测试地址</b>
-      <p>地址有效 15 分钟，持有者只能查看允许或拒绝。重新开始后请换新地址。</p>
-      <button onClick={check}>{url ? '再测一次' : '生成地址并测试'}</button>
-      <strong role="status"> {note}</strong>
-      {url && <div><input aria-label="测试地址" readOnly value={url} onFocus={e => e.target.select()} />
-        <button onClick={async () => {
-          try { await navigator.clipboard.writeText(url); setNote('已复制地址') }
-          catch { setNote('请点地址框，手动复制') }
-        }}>复制地址</button></div>}
-      <b>2　在 n8n 打开翻译工作流</b>
-      <p>AI Agent 下方 Tool 点 ＋ → HTTP Request。名称填 check_access，Method 选 GET，URL 粘贴上面的地址，Authentication 选 None。无需请求体。执行这个节点，看输出 decision。</p>
-      <b>3　用同一个工具验证撤权</b>
-      <p>{s.revoked ? 'A 已停用，应返回 DENY。要从头测试，请重新开始演练。' : '先确认 ALLOW，再在下方叫停 A。回到 n8n 再执行一次，应返回 DENY。'}</p>
-      <p>真实花费只能由受控服务代签。管理员还须吊销旧直连凭证，隔离钱包和其他付款工具，验证直连失败。只加这个查询工具无法限制真实消费。</p>
-    </details>
-  )
-}
 function App() {
   const [s, set] = useState(),
     [tab, tabTo] = useState('home'),
@@ -634,7 +592,6 @@ function App() {
             导出交接单
           </a>
         </div>
-        <Connect key={s.id} s={s} />
         {tab === 'home' ? (
           <>
             <Handover {...props} />
@@ -780,4 +737,4 @@ function App() {
     </>
   )
 }
-createRoot(document.getElementById('root')).render(<App />)
+createRoot(document.getElementById('root')).render(new URLSearchParams(location.search).has('stage') || location.hash === '#demo' ? <App /> : <Workspace />)
