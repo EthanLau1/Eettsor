@@ -1072,3 +1072,10 @@ dialog::backdrop {
     flex-wrap: wrap;
   }
 }
+
+.connect { margin: 12px 0; padding: 14px 18px; border: 1px solid #ccc; background: white; color: #161616; border-radius: 10px; line-height: 1.6; }
+.connect summary { cursor: pointer; font-weight: 700; }
+.connect b { display: block; margin-top: 16px; }
+.connect p { margin: 8px 0; max-width: 70ch; }
+.connect input { width: min(100%, 480px); padding: 9px; margin: 8px 6px 0 0; }
+.connect button { margin: 6px 6px 0 0; border: 1px solid #bbb; padding: 8px 12px; border-radius: 6px; }

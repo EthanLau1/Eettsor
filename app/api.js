@@ -1,4 +1,4 @@
-import { begin, prepare, complete, view, audit, limits, Refusal } from './flow.js'
+import { allowed, begin, prepare, complete, view, audit, limits, Refusal } from './flow.js'
 import { review } from './review.js'
 
 const actions = new Map([
@@ -73,9 +73,28 @@ async function run(req, store, proof) {
   const token = req.headers.get('Idempotency-Key')
   if (post) check(typeof token === 'string' && /^[a-z0-9-]{8,80}$/.test(token), 'IDEMPOTENCY_KEY')
   const key = req.headers.get('cookie')?.match(sessionPattern)?.[1]
+  // A probe can read one decision only. Never use the owner's session cookie as a tool token.
+  const probe = path.match(/^\/api\/check-a\/([a-f0-9-]{36})$/)
+  if (!post && probe) {
+    const link = await store.load('probe:' + probe[1])
+    check(link && link.expires > Date.now(), 'LINK_EXPIRED', 410)
+    const owner = await store.load(link.data)
+    check(owner && owner.expires > Date.now(), 'LINK_EXPIRED', 410)
+    const state = JSON.parse(owner.data)
+    const ok = allowed(state, 'A', 1) && !state.risk && !state.ledger.frozen && !state.signing
+    return json({ simulation: true, decision: ok ? 'ALLOW' : 'DENY', charged: false })
+  }
   if (path === '/api/demo/reset' && post) {
     check(Object.keys(args).length === 0, 'BODY')
     const secret = crypto.randomUUID().replaceAll('-', '') + crypto.randomUUID().replaceAll('-', '')
+    if (key) {
+      const previous = await store.load(key)
+      if (previous) {
+        const id = 'probe:' + JSON.parse(previous.data).id
+        const link = await store.load(id)
+        if (link) await store.cas(id, link.v, 'expired')
+      }
+    }
     const state = begin(crypto.randomUUID())
     prepare(state, 'start')
     state.signing.at = Date.now()
@@ -100,6 +119,15 @@ async function run(req, store, proof) {
     return json({ state: null })
   check(row && row.expires > Date.now(), 'NO_SESSION', 401)
   const s = JSON.parse(row.data)
+  if (path === '/api/demo/connect' && post) {
+    check(req.headers.get('X-Handoff') === s.id && !Object.keys(args).length, 'STALE_SESSION', 409)
+    const id = 'probe:' + s.id
+    const expires = Math.min(row.expires, Date.now() + 900000)
+    const created = await store.create(id, key, expires)
+    const link = created ? { data: key, expires } : await store.load(id)
+    check(link && link.data === key && link.expires > Date.now(), 'LINK_EXPIRED', 410)
+    return json({ path: '/api/check-a/' + s.id, expires: link.expires })
+  }
   let version = row.v
   async function save() {
     check(await store.cas(key, version, JSON.stringify(s)), 'RETRY', 409)

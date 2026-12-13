@@ -170,7 +170,7 @@ export function prepare(s, op, args = {}) {
   }
   return s.events.at(-1)?.event
 }
-function allowed(s, actor, epoch) {
+export function allowed(s, actor, epoch) {
   return (
     epoch === s.epoch &&
     (actor === 'A' ? !s.revoked : actor === 'B' && s.revoked && s.accepted && s.allowance > 0)
