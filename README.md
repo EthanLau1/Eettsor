@@ -425,3 +425,6 @@ Protocol references include [Bittensor signed requests](https://www.bittensor.co
 > **智能可以被替换。**<br>
 > **授权必须可以收回。**<br>
 > **已经形成的责任必须能够延续。**
+
+Team **Eettsor** · Member **Ethan**<br>
+团队 **Eettsor**　·　成员 **Ethan**
