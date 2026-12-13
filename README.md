@@ -71,6 +71,11 @@ Correct +5, ordinary error 0, unsafe clearance −5. Eligibility requires at lea
 These are reproducible fixture results in one process. Independent operators, live payments, token rewards and savings over a competent in-house workflow remain unverified.<br>
 以上为单进程模拟结果。未验证独立运营者参与、真实支付、代币奖励或相对成熟自建方案的成本优势。
 
+## What can replace it? · 为什么还要一层交接工具
+
+A gateway, the same original keys, a durable queue and a good reconciliation script may match this workflow. Compare old-agent authorizations after revocation, unsupported clearances, and human steps per handover on identical evidence. No customer savings are claimed.<br>
+原生查单、持久队列、企业网关和自建脚本有可能做到相同结果。我们的可检验价值是把撤权截止点、旧单原委托、接手人、预留及未决依据集中到一份可复算的交接单。应在同一批订单、相同查询权限下对照撤权后违规签发、误结清和人工步骤，企业降本尚未证实。
+
 ## Reproduce · 本地运行
 
 **Zero-install MVP · 免安装演练**　Use Node.js 24+ and run `node mvp.mjs`. Open http://127.0.0.1:4178/ or /deck. The two-order handover, policy trials, export and slides work offline. Optional n8n and signature labs open the hosted site.<br>
@@ -84,6 +89,15 @@ npm run build
 npm test
 GE_ENGINE=edge npm start
 ```
+
+**Check an exported handover · 复算导出的交接单**
+
+```sh
+node tests/verify-export.mjs gamma-exit.json
+```
+
+This separate checker recomputes the two fixed orders, balances, policy scores and dispatch without importing application logic. A passing file can still be synthetic or forged.<br>
+独立脚本按公开样例检查订单、余额、评分与分配，不依赖应用计算代码。通过仅说明内部一致，不证明文件来源、日志完整性或真实扣费。
 
 Optional SDK checks use Python 3.12. Create a virtual environment, install [requirements.txt](requirements.txt) and run `npm run test:sdk`.<br>
 可选 SDK 验签使用 Python 3.12。在虚拟环境中安装上述依赖，再运行同一条测试命令。

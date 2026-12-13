@@ -2,6 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {api} from '../app/api.js'
 import {localStore} from '../app/local.js'
+import {verify} from './verify-export.mjs'
+import {race} from '../app/race.js'
+import {exit} from '../app/exit.js'
 test('exit sessions are isolated, versioned and never take a balance from a client',async t=>{
  const db=localStore(':memory:')
  t.after(()=>db.close())
@@ -21,4 +24,19 @@ test('exit sessions are isolated, versioned and never take a balance from a clie
  assert.equal(cheat.hold,2000)
  assert.equal((await (await send()).json()).revoked,false)
  assert.equal((await (await send(cookie)).json()).version,4)
+})
+
+test('offline export checker accepts all evidence paths and rejects tampering',()=>{
+  for(const branch of ['pending','lookup','zero','conflict']){
+    const ledger=branch==='pending'?exit(null,'init'):['revoke','accept',branch].reduce(exit,exit(null,'init'))
+    for(const sender of ['clear','hold','dispute','mistake','proof']){
+      const report={...ledger,sender,reviewer:'proof',simulation:true,race:race(sender,'proof')}
+      verify(report)
+      for(const mutate of [s=>s.hold++,s=>s.orders.pop(),s=>s.race.sender.score++,s=>s.race.reviewer.jobs.reverse()]){
+        const copy=structuredClone(report)
+        mutate(copy)
+        assert.throws(()=>verify(copy))
+      }
+    }
+  }
 })
