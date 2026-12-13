@@ -234,6 +234,20 @@ code {
     monospace;
   overflow-wrap: anywhere;
 }
+.title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 20px;
+}
+.credits {
+  font-size: 0.94rem;
+  color: var(--sub);
+  white-space: nowrap;
+}
+.credits strong {
+  color: #1b2a46;
+}
 button.trail {
   font-size: 0.94rem;
   margin-top: 5px;
@@ -789,6 +803,13 @@ dialog::backdrop {
   }
   .mode svg {
     display: none;
+  }
+  .title-line {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .credits {
+    font-size: 0.86rem;
   }
   .intro {
     margin: 17px 0 14px;

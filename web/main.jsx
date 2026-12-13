@@ -529,6 +529,7 @@ function App() {
     return (
       <div className="splash">
         <h2>Gamma Exit</h2>
+        <p>团队 Eettsor　·　成员 Ethan</p>
         <p>{failed || '正在载入授权与账本…'}</p>
         {failed && <button onClick={() => run('load')}>重试</button>}
       </div>
@@ -575,7 +576,12 @@ function App() {
       <main>
         <div className="row intro">
           <div>
-            <h1>{tab === 'home' ? 'Agent 权限交接' : '交接审计与复核'}</h1>
+            <div className="title-line">
+              <h1>{tab === 'home' ? 'Agent 权限交接' : '交接审计与复核'}</h1>
+              <span className="credits">
+                团队 <strong>Eettsor</strong>　·　成员 <strong>Ethan</strong>
+              </span>
+            </div>
             <button className="link trail" onClick={() => show('info')}>
               Bittensor <span>/</span> SN34 Yugos <span>/</span> Finney <Info size={15} />
             </button>
