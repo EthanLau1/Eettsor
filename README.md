@@ -20,6 +20,8 @@ Team **Eettsor** · Member **Ethan**<br>
 [Open the agent console](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/) · [View the case study](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/deck)<br>
 [打开 Agent 管理台](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/) · [看案例演示](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/deck)
 
+[n8n + Subtensor verification · 查看网关撤权联测记录](tests/custody/n8n-localnet.txt)
+
 *Click a heading to expand or collapse it. · 点击标题展开或收起。*
 
 ---
@@ -104,6 +106,52 @@ Owner grants a separate limit → B may request signatures within the available 
 </details>
 
 ---
+
+<details>
+<summary><strong>Can an agent bypass the gateway? · Agent 能绕过网关付款吗？</strong></summary>
+
+**Adding an HTTP Request node gives the agent another route.** Gamma Exit can enforce revocation only when the gateway controls the payment key and the agent has no other way to pay.
+
+**加一个 HTTP Request 节点，只是多给 Agent 一条路。** 要让撤权生效，Gamma Exit 必须控制付款签名，且 Agent 不能另走其他付款渠道。
+
+#### Moving an existing agent · 如何接管已有 Agent 的付款权限
+
+1. Remove the old payment tools and credentials from n8n. Revoke direct API keys with their issuers and stop automatic top-ups to the old hotkey.<br>
+   在 n8n 中移除旧付款工具和对应的 Credentials，到发证方吊销直连 API 密钥，停止给旧 hotkey 自动充值。
+2. Have the gateway generate a fresh hotkey and keep its private key inside the signer. The owner uses the coldkey to authorise `gamma move` for the remaining deposit, then checks both balances after finalisation.<br>
+   由网关生成新 hotkey，私钥留在签名器内。资金所有者用 coldkey 授权 `gamma move`，迁走旧存款的全部余额，等链上最终确认后核对两边余额。
+3. Give n8n only a limited gateway credential. Restrict network access so it cannot reach billing or administration directly. Keep payment keys out of new agents from day one.<br>
+   n8n 只领取网关的受限工具凭证。隔离网络，阻断直连计费服务和管理接口的路径。新 Agent 从第一天起就不接触付款私钥。
+
+```text
+Owner / 资金所有者 ── authorises / 授权 ──▶ Gamma Exit ── signs / 代签 ──▶ Service / 计费服务
+                                               ▲
+n8n Agent ───────── requests / 申请消费 ─────────┘
+n8n Agent ───────── direct / 直接付款 ──────────✕
+```
+
+#### What we verified · 实测结果
+
+We ran n8n 2.50.9 against an isolated gateway and a mock billing service on a local Subtensor network (subnet 2). The gateway used the same hotkey for the on-chain prepayment and the signed service request. The public console uses test credits only.
+
+本次联测使用真实 n8n 2.50.9、独立网关、官方 Subtensor 本地开发链（子网 2）和模拟计费服务。网关用同一把新钥完成链上预付和服务请求签名。公开管理台仍是积分沙盒，未接入主网 SN34 结算。
+
+| Check · 验证项 | Observed result · 实测结果 |
+| --- | --- |
+| Old hotkey · 旧钥付款 | Paid 0.1 test Gamma before migration. The node rejected the same call afterwards and gave no specific reason.<br>迁移前支付 0.1 测试 Gamma。迁移后节点拒绝了旧钥签署的相同付款调用，未细分原因。 |
+| Gateway hotkey · 网关新钥 | Received 99.5961903 test Gamma, paid 0.1 and held 99.4961903 at finalised block 2525.<br>迁入 99.5961903 测试 Gamma，成功支付 0.1，最终区块 2525 余额为 99.4961903。 |
+| Direct access · 绕过网关 | From the n8n container, the billing service was unreachable (`ENETUNREACH`) and the gateway’s management path returned HTTP 404.<br>从 n8n 容器直连计费服务时网络不可达，访问网关的管理路径返回 HTTP 404。 |
+| Request and retry · 首单与重试 | `ALLOW` → `REPLAY`. The Bittensor SDK verified the signature. The mock service charged once.<br>首单通过，重试未重复扣费。Bittensor SDK 独立验签通过。 |
+| Revocation · 撤权 | n8n returned `DENY_REVOKED` on retry. A fresh order from the same container was also denied.<br>撤权后 n8n 重试原单被拒，同一容器换新单号也被拒。 |
+| Handover · 旧单交接 | B took over follow-up. A remained the original authoriser and B’s allowance stayed intact.<br>B 接手跟进，原授权记录仍归 A，模拟核销未占用 B 的新额度。 |
+
+[Run log · 实测原始记录](tests/custody/n8n-localnet.txt) · [Code and reproduction steps · 源码与复现步骤](tests/custody/)
+
+**Remaining risk.** Moving an [on-chain deposit](https://www.bittensor.com/docs/guides/gamma) cannot reverse a [Yugos prepayment](https://www.yugos.ai/docs/gamma). Anyone holding a copy of the old key may still spend the old service balance. Treat that exposure as unresolved until the provider confirms it is no longer spendable.
+
+**旧余额风险仍在。** 迁移 [Bittensor 链上存款](https://www.bittensor.com/docs/guides/gamma)无法收回[已向 Yugos 支付的 Gamma](https://www.yugos.ai/docs/gamma)。持有旧私钥副本的人仍可能使用旧账户的服务余额。在确认这笔余额无法继续使用前，不能宣称已全面撤权。
+
+</details>
 
 <details>
 <summary><strong>Test with your own n8n assistant · 用自己的 n8n 助手测试</strong></summary>
