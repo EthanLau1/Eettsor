@@ -14,11 +14,22 @@
 Team **Eettsor** · Member **Ethan**<br>
 团队 **Eettsor**　·　成员 **Ethan**
 
+**Infrastructure for revoking AI agent authority and handing over financial responsibilities · Bittensor SN34 / Yugos**<br>
+**AI Agent 权限撤销与经济责任交接基础设施 · Bittensor SN34 / Yugos**
+
+[Open the agent console](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/) · [View the case study](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/deck)<br>
+[打开 Agent 管理台](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/) · [看案例演示](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/deck)
+
+*Click a heading to expand or collapse it. · 点击标题展开或收起。*
+
+---
+
+<details>
+<summary><strong>Project overview · 项目概述</strong></summary>
+
 As intelligence becomes cheaper and agents become more capable, we give them more authority. What grows scarce is **people’s ultimate control over the economic decisions machines make**. When we stop an agent, how can we prove it can no longer spend money and make sure someone honours the commitments it was authorised to make?
 
 当智能越来越便宜、Agent 越来越强大、我们交给它的权限越来越多，真正稀缺的将是**人类对机器经济行为的最终控制权**——叫停 Agent 时，如何证明它不能再花钱，又让此前在授权范围内作出的合法承诺有人接手、继续履行？
-
-## Infrastructure for revoking AI agent authority and handing over financial responsibilities · Bittensor SN34 / Yugos<br>AI Agent 权限撤销与经济责任交接基础设施 · Bittensor SN34 / Yugos
 
 **Why build Gamma Exit?** Gamma Exit helps a team stop an outgoing agent from initiating new spending through a controlled gateway and assign each outstanding order to someone who will reconcile it.
 
@@ -28,16 +39,19 @@ As intelligence becomes cheaper and agents become more capable, we give them mor
 
 **项目起源于什么问题？** Agent A 发出付费请求后超时，恰好此时换成 Agent B 接手，B 怎样才能在不重复下单的情况下查清原单是否扣费？
 
-### Why now?<br>为什么是现在？
+</details>
+
+<details>
+<summary><strong>Why now? · 为什么是现在？</strong></summary>
 
 Agents can already pay for APIs within a budget. But a team can replace an agent faster than a provider can confirm its last charge. [Yugos advises checking the original request before retrying](https://www.yugos.ai/docs/errors). **If A loses access at 10:01 and the bill arrives at 10:05, who checks it?**
 
 Agent 已经能在预算内付费调用 API。团队换掉一个 Agent 时，服务商可能还没确认最后一笔扣费。[Yugos 建议重试前先核查原请求](https://www.yugos.ai/docs/errors)。**如果 10:01 撤销了 A 的权限，10:05 才收到账单，谁来核对？**
 
-[Open the agent console](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/) · [View the case study](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/deck)<br>
-[打开 Agent 管理台](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/) · [看案例演示](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/deck)
+</details>
 
-### Competitive landscape<br>竞争格局
+<details>
+<summary><strong>Competitive landscape · 竞争格局</strong></summary>
 
 | Alternative<br>现有方案 | What it controls<br>已解决的问题 | What to check at handover<br>交接时还要确认什么 |
 | --- | --- | --- |
@@ -46,7 +60,10 @@ Agent 已经能在预算内付费调用 API。团队换掉一个 Agent 时，服
 | [Bittensor Gamma](https://www.bittensor.com/docs/guides/gamma) + [Yugos](https://www.yugos.ai/docs/gamma) | Moving the deposit cuts off the old hotkey’s access to those funds.<br>迁走链上存款后，旧 hotkey 无法再动用这笔存款。 | What credit remains with the provider under the old hotkey?<br>旧 hotkey 在服务商处还有多少已入账余额？ |
 | [Gamma Exit sandbox](app/workspace.js)<br>Gamma Exit 沙盒 | The gateway rejects A’s new requests and preserves open orders.<br>网关拒绝 A 的新请求，保留未结订单。 | Check that A remains on record, B takes over follow-up and the transfer leaves B’s budget unchanged.<br>核对原授权仍记在 A 名下，B 接手跟进，交接前后 B 的额度不变。 |
 
-### Market opportunity<br>市场机会
+</details>
+
+<details>
+<summary><strong>Market opportunity · 市场机会</strong></summary>
 
 **Who might pay?** Start with platform teams whose agents share a billing account and frequently change hands. We would test a subscription per shared account with the engineering lead who pays for manual reconciliation. Teams that rarely have an unresolved order may be better served by their existing gateway and a spreadsheet.
 
@@ -56,30 +73,10 @@ Agent 已经能在预算内付费调用 API。团队换掉一个 Agent 时，服
 
 **什么情况下值得买？** 用同一批超时订单比较两种流程，统计无人跟进的订单数、重复扣费金额和核账工时。只有预计节省的成本超过接入费和订阅费，才值得开展付费试点。目前尚未验证付费意愿。
 
-### Test with your own n8n assistant<br>用自己的 n8n 助手测试
+</details>
 
-1. Enter a name and a credit limit, for example ‘Translation assistant’ and 100. Select ‘添加并授权’ (Add and authorise). Save the sandbox key in an n8n Header Auth credential. **The key is shown only once.** Each workspace lasts 24 hours and supports up to 12 agents and 100 orders. Never enter a live key.<br>
-   填名称和积分上限，例如翻译助手、100。点「添加并授权」，保存仅显示一次的沙盒密钥到 n8n 的 Header Auth 凭据。每个工作区 24 小时有效，最多 12 个 Agent 和 100 笔订单。不要填真实密钥。
-2. In [n8n’s HTTP Request tool](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.httprequest/), select POST and paste the URL from the console. Choose Generic Credential Type → Header Auth. Set Name to `X-Agent-Key` and Value to the sandbox key. Enable Send Body, choose JSON → Using JSON and paste `{"order":"job-1","units":5}`.<br>
-   在 [n8n AI Agent 的 HTTP Request 工具](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.httprequest/) 选 POST，粘贴页面提供的 URL。认证选 Generic Credential Type → Header Auth，Name 填 `X-Agent-Key`，Value 用上一步的密钥。启用 Send Body，选择 JSON → Using JSON，粘贴 `{"order":"job-1","units":5}`。
-3. Run the node and select ‘刷新记录’ (Refresh records) in the console. Only `ALLOW` creates a new reservation. `REPLAY` does not reserve credits twice. Revoke the agent’s authority and retry. Expect `DENY_REVOKED`. Close the settings, add a second assistant and assign the outstanding order to it for follow-up. The account owner then reconciles the order using the simulated outcome.<br>
-   执行节点，管理台点「刷新记录」。只有 `ALLOW` 新增预留，`REPLAY` 不重复扣减。撤权后重试应得到 `DENY_REVOKED`。关闭配置，添加第二个助手，在旧单上指定跟进人，再由负责人按模拟结果核销。
-4. The console uses `/api/workspace` to manage a separate ledger for this browser. External tools can only request test credits via `POST /api/gateway`. No payment is made and no external request is signed. A live deployment would require revoking existing direct credentials, isolating the signing service and restricting other payment routes. Configuring this tool alone cannot enforce revocation across all routes.<br>
-   管理台调用 `/api/workspace` 管理本浏览器的独立账本。外部工具只能通过 `POST /api/gateway` 申请测试积分。没有实际支付或外部签名。真实接管要求先吊销既有直连凭证，隔离签名服务并限制其他付款渠道，单独配置这个工具无法保证全局撤权。
-
-### Run the separate handover simulation<br>独立演练
-
-**You do not need a wallet.** Open the preset scenario to see an order from A that has timed out. Revoke A’s authority and check that the gateway refuses a new request. Have B accept the outstanding task and reconcile the order. Give B a separate spending limit only if it needs to place new orders.
-
-**第一次使用不用连接钱包。** 打开预设案例，你会看到 A 有一笔已超时的模拟订单。撤销 A 的权限并测试拦截，让 B 接收待办、核对旧单。只有需要 B 发起新消费时，才单独授予额度。
-
-| Question<br>你要确认什么 | What to check<br>在演练中看什么 | What this establishes<br>能得出的结论 |
-| --- | --- | --- |
-| Can A still place orders?<br>A 还能下新单吗？ | After revocation, test A. Look for `A_DENIED` with an empty `proofs` array.<br>撤权成功后测试 A，事件为 `A_DENIED`，本次 `proofs` 为空 | This gateway refused the old delegation before signing. Previously signed requests may still be valid.<br>这个入口在签名前拒绝了旧委托，已签出的请求仍可能有效 |
-| What happened to the money?<br>超时的那笔钱去哪了？ | Choose ‘缺失’ (Missing). The ledger keeps 2,000 microdollars in reserve. Choose ‘正常’ (Normal), then ‘重复’ (Duplicate). The total charge stays at 1,200 microdollars.<br>选「缺失」，旧单仍预留 2,000 微美元，再选「正常」和「重复」，累计只扣 1,200 微美元 | The local ledger preserves the reservation and prevents duplicate entries. Only evidence from the provider can establish the actual charge.<br>本地账本保留未决金额并去重，真实扣费仍需服务商证据 |
-| What did B take over?<br>B 接手了什么？ | Export the handover report. Before granting B a spending limit, check `originalAuthorization: A`, `handler: B` and `capRemaining: 0`.<br>导出交接单，查看 `originalAuthorization: A`、`handler: B` 和授额前的 `capRemaining: 0` | B takes over follow-up and reconciliation. The original authorisation record and the party responsible for payment remain unchanged.<br>B 接手跟进与核账，原始授权记录和对外付款主体不变 |
-
-### Why Bittensor SN34 and Yugos?<br>为什么选择 Bittensor SN34 / Yugos
+<details>
+<summary><strong>Why Bittensor SN34 and Yugos? · 为什么选择 Bittensor SN34 / Yugos</strong></summary>
 
 [Yugos’s Gamma documentation](https://www.yugos.ai/docs/gamma) links the account balance to the customer’s hotkey, which signs paid requests. [Bittensor’s signing protocol](https://www.bittensor.com/docs/guides/signed-requests) authenticates the signer. If A and B share one signing identity, the signature alone cannot tell the two agents apart.
 
@@ -104,13 +101,95 @@ Owner grants a separate limit → B may request signatures within the available 
 
 **运行边界**　预设案例的请求签名和验签使用真实的 sr25519 算法。角色、超时、服务端回执、余额和积分均为模拟数据。应用不连接真实钱包，不向 Yugos 发请求，不购买推理、不消耗 Gamma、不提交链上交易。界面中的 Finney SN34 信息来自代码内的历史注册快照，不随链上状态更新。依赖下载需要网络，托管与数据库可能消耗平台配额。
 
-### Legacy read-only API<br>旧版只读接口
+</details>
 
-The preset scenario retains the read-only check documented in the API table below for existing integration tests. Use the POST tool above in the new console. The read-only endpoint reports simulated state only. It cannot reserve credits or replace the authorisation check at signing time.
+---
 
-预设演练保留了下表中的只读检查 API，供已有集成测试使用。新版管理台请使用上面的 POST 工具。只读接口仅查询模拟状态，不能预留积分，也不能代替签名时的授权检查。
+<details>
+<summary><strong>Test with your own n8n assistant · 用自己的 n8n 助手测试</strong></summary>
 
-## Run locally<br>本地运行
+1. Enter a name and a credit limit, for example ‘Translation assistant’ and 100. Select ‘添加并授权’ (Add and authorise). Save the sandbox key in an n8n Header Auth credential. **The key is shown only once.** Each workspace lasts 24 hours and supports up to 12 agents and 100 orders. Never enter a live key.<br>
+   填名称和积分上限，例如翻译助手、100。点「添加并授权」，保存仅显示一次的沙盒密钥到 n8n 的 Header Auth 凭据。每个工作区 24 小时有效，最多 12 个 Agent 和 100 笔订单。不要填真实密钥。
+2. In [n8n’s HTTP Request tool](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.httprequest/), select POST and paste the URL from the console. Choose Generic Credential Type → Header Auth. Set Name to `X-Agent-Key` and Value to the sandbox key. Enable Send Body, choose JSON → Using JSON and paste `{"order":"job-1","units":5}`.<br>
+   在 [n8n AI Agent 的 HTTP Request 工具](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.httprequest/) 选 POST，粘贴页面提供的 URL。认证选 Generic Credential Type → Header Auth，Name 填 `X-Agent-Key`，Value 用上一步的密钥。启用 Send Body，选择 JSON → Using JSON，粘贴 `{"order":"job-1","units":5}`。
+3. Run the node and select ‘刷新记录’ (Refresh records) in the console. Only `ALLOW` creates a new reservation. `REPLAY` does not reserve credits twice. Revoke the agent’s authority and retry. Expect `DENY_REVOKED`. Close the settings, add a second assistant and assign the outstanding order to it for follow-up. The account owner then reconciles the order using the simulated outcome.<br>
+   执行节点，管理台点「刷新记录」。只有 `ALLOW` 新增预留，`REPLAY` 不重复扣减。撤权后重试应得到 `DENY_REVOKED`。关闭配置，添加第二个助手，在旧单上指定跟进人，再由负责人按模拟结果核销。
+4. The console uses `/api/workspace` to manage a separate ledger for this browser. External tools can only request test credits via `POST /api/gateway`. No payment is made and no external request is signed. A live deployment would require revoking existing direct credentials, isolating the signing service and restricting other payment routes. Configuring this tool alone cannot enforce revocation across all routes.<br>
+   管理台调用 `/api/workspace` 管理本浏览器的独立账本。外部工具只能通过 `POST /api/gateway` 申请测试积分。没有实际支付或外部签名。真实接管要求先吊销既有直连凭证，隔离签名服务并限制其他付款渠道，单独配置这个工具无法保证全局撤权。
+
+</details>
+
+<details>
+<summary><strong>Run the separate handover simulation · 独立演练</strong></summary>
+
+**You do not need a wallet.** Open the preset scenario to see an order from A that has timed out. Revoke A’s authority and check that the gateway refuses a new request. Have B accept the outstanding task and reconcile the order. Give B a separate spending limit only if it needs to place new orders.
+
+**第一次使用不用连接钱包。** 打开预设案例，你会看到 A 有一笔已超时的模拟订单。撤销 A 的权限并测试拦截，让 B 接收待办、核对旧单。只有需要 B 发起新消费时，才单独授予额度。
+
+| Question<br>你要确认什么 | What to check<br>在演练中看什么 | What this establishes<br>能得出的结论 |
+| --- | --- | --- |
+| Can A still place orders?<br>A 还能下新单吗？ | After revocation, test A. Look for `A_DENIED` with an empty `proofs` array.<br>撤权成功后测试 A，事件为 `A_DENIED`，本次 `proofs` 为空 | This gateway refused the old delegation before signing. Previously signed requests may still be valid.<br>这个入口在签名前拒绝了旧委托，已签出的请求仍可能有效 |
+| What happened to the money?<br>超时的那笔钱去哪了？ | Choose ‘缺失’ (Missing). The ledger keeps 2,000 microdollars in reserve. Choose ‘正常’ (Normal), then ‘重复’ (Duplicate). The total charge stays at 1,200 microdollars.<br>选「缺失」，旧单仍预留 2,000 微美元，再选「正常」和「重复」，累计只扣 1,200 微美元 | The local ledger preserves the reservation and prevents duplicate entries. Only evidence from the provider can establish the actual charge.<br>本地账本保留未决金额并去重，真实扣费仍需服务商证据 |
+| What did B take over?<br>B 接手了什么？ | Export the handover report. Before granting B a spending limit, check `originalAuthorization: A`, `handler: B` and `capRemaining: 0`.<br>导出交接单，查看 `originalAuthorization: A`、`handler: B` 和授额前的 `capRemaining: 0` | B takes over follow-up and reconciliation. The original authorisation record and the party responsible for payment remain unchanged.<br>B 接手跟进与核账，原始授权记录和对外付款主体不变 |
+
+</details>
+
+<details>
+<summary><strong>Reproduce a handover in the preset scenario · 复现一次交接</strong></summary>
+
+1. In the handover console, inspect `job-1`. Its reservation remains in place after the timeout. The simulation supplies the provider request ID `sim-1` in advance.<br>
+   在「交接工作台」查看旧单 `job-1`。超时后保留预留金额，服务端请求号 `sim-1` 由演练预设。
+2. Revoke A’s authority and test a new request from A. The gateway increments the delegation `epoch` from 1 to 2. It returns `A_DENIED` for the old epoch before signing.<br>
+   撤销 A 的权限，再测试 A 新请求。网关将委托代次 `epoch` 从 1 增至 2，旧代次申请在签名前得到 `A_DENIED`。
+3. B may decline, leaving the account owner temporarily responsible, or accept and reconcile the order. Acceptance changes only the handler. The order’s `owner` remains A. Reconciliation constructs queries without resubmitting the original inference request.<br>
+   B 可拒收，由负责人暂管，也可接收并核账。接收只改变处理人，订单的 `owner` 仍为 A。核对旧单只构造查询请求，不重发原始推理请求。
+4. Select ‘缺失’ (Missing), then ‘正常’ (Normal), ‘重复’ (Duplicate), ‘冲突’ (Conflict) and ‘修订版’ (Revised). Watch the amounts reserved and charged. Each selection updates the current ledger.<br>
+   先选「缺失」，再选「正常」「重复」「冲突」「修订版」，观察预留和已扣金额。切换情景会改变当前演练的账本。
+5. The account owner grants B a separate spending limit, for example US$0.500000. B needs at least US$0.002000 available for a new order. Granting a limit incurs no charge. If outstanding commitments are covered and spending is not frozen, B may use the remaining budget before the old order is settled.<br>
+   负责人单独给 B 授额，例如 0.500000 美元。B 发新单时必须仍有至少 0.002000 美元可用。授额本身不扣款。只要预留足够且未冻结，旧单未结清时也可在剩余额度内发新单。
+6. In ‘审计记录’ (Audit log), run the three counterexamples and review the handover report. Export the JSON before resetting. The report contains request digests, events and state, but no reusable signatures. It cannot on its own support independent signature verification or prove that the provider fulfilled the order.<br>
+   在「审计记录」运行三项反例、复核交接单。导出 JSON 后再重置。报告记录请求摘要、事件和状态，不含可重发的签名，无法单凭报告独立验签或证明服务商已经履约。
+
+</details>
+
+<details>
+<summary><strong>How the ledger changes · 账本如何变化</strong></summary>
+
+Amounts are integers in `microUSD`. One US dollar equals 1,000,000 microdollars. Follow the sequence below from an opening balance of 1,000,000 without placing any new orders through B.
+
+金额字段使用整数 `microUSD`，1 美元等于 1,000,000 微美元。以下从初始总额 1,000,000 顺序执行，期间不发 B 的新单。
+
+| Scenario<br>情景 | Reserved `hold`<br>预留 `hold` | Cumulative charges `charged`<br>累计扣费 `charged` | Available balance `available`<br>账面可用 `available` |
+| --- | ---: | ---: | ---: |
+| A times out. The receipt is missing or the request is still pending.<br>A 超时，随后回执缺失或仍在途 | 2,000 | 0 | 998,000 |
+| Normal receipt, revision 2<br>第 2 版正常回执 | 0 | 1,200 | 998,800 |
+| The same revision is read again<br>重复读取同一版 | 0 | 1,200 | 998,800 |
+| Two amounts appear for the same revision. The disputed difference is reserved again.<br>同一版出现两种金额，补回争议预留 | 800 | 1,200 | 998,000 |
+| Revision 3 sets the cumulative charge to 1,500.<br>第 3 版修订为累计 1,500 | 0 | 1,500 | 998,500 |
+
+`app/ledger.js` checks the account, service, business order ID, request ID, unit, revision and amount limits. A later revision replaces the cumulative charge. Earlier revisions cannot add further charges. If released funds have since been used, a dispute can create a `shortfall`. The ledger maintains `total + shortfall = hold + charged + available`. A balance mismatch or shortfall freezes new spending. A risk flag also sets `spendable` to zero. The mismatch is simulated. The application does not fetch a live provider balance.
+
+`app/ledger.js` 核对账户、服务、业务号、请求号、单位、版本和金额边界。更高版本替换累计金额，旧版本不再入账。若已释放的额度被占用，后续争议可能产生 `shortfall`。账本满足 `total + shortfall = hold + charged + available`。余额不符或出现缺口会冻结新支出，风险标记也会使 `spendable` 归零。余额不符由情景触发，没有实时读取服务商余额。
+
+</details>
+
+<details>
+<summary><strong>How the ten review points work · 10 分复核池</strong></summary>
+
+Once A’s authority has been revoked and B accepts the task, `app/review.js` takes a snapshot of the old order. An accurate submission earns five points. A matching review earns five more. Pending, missing and disputed outcomes can all be disclosed honestly. Retries, omissions, false claims of settlement and self-review earn no extra points. A change to a snapshot field invalidates the review and resets the score. Additional queries alone do not.
+
+`app/review.js` 在撤权且 B 接收后，从账本生成旧单快照。按当前状态提交得 5 分，复核一致再得 5 分。待核、缺失和争议都可如实披露。重复操作不累加，漏报、虚假结清、自审情景不新增分数。快照字段变化会使旧复核失效并清零，单纯增加查询次数不会清零。
+
+One visitor can act as the account owner, A, B, the submitter and the reviewer. These roles are simulated, without independent authentication, external validators or on-chain rewards. A full score means only that the disclosure and review exercise is complete.
+
+同一位访客可以操作负责人、A、B、提交方和复核方。角色由程序模拟，没有独立身份认证，也没有外部验证者或链上奖励。满分只表示完成了演练中的披露与核对。
+
+</details>
+
+---
+
+<details>
+<summary><strong>Run locally · 本地运行</strong></summary>
 
 Use Node.js 24 or later. Run the following commands from the repository root. The JavaScript-only version does not require Python.
 
@@ -146,56 +225,19 @@ npm start
 | `GE_ENGINE=edge` | Use the JavaScript engine locally. If unset, the server invokes the Python SDK in a subprocess.<br>本地使用 JS 引擎。未设置时通过子进程调用 Python SDK |
 | `PYTHON` | Select the interpreter. By default, the server tries `.venv/bin/python` first, then `python3`.<br>指定解释器。默认优先使用 `.venv/bin/python`，其次为 `python3` |
 
-### Optional read-only mainnet check<br>可选的主网只读核对
+</details>
+
+<details>
+<summary><strong>Optional read-only mainnet check · 可选的主网只读核对</strong></summary>
 
 After installing the SDK, run `python tools/verify_registry.py`. The script queries a public Bittensor Finney archive node and checks the hash of block 9,711,702. It derives the Services storage key from SN34 and [Yugos’s published service hotkey](https://www.yugos.ai/docs/gamma), then checks the registered URL. On success it prints the block number, hash, subnet, publisher and URL. This online check establishes only what was registered at that block. It cannot confirm current availability, agent identity or charges. The console runs without it.
 
 安装上述 SDK 后，运行 `python tools/verify_registry.py`。脚本访问 Bittensor 的公开 Finney 归档节点，核对历史区块 9,711,702 的区块哈希，并按 SN34 和 [Yugos 的公开服务 hotkey](https://www.yugos.ai/docs/gamma) 计算 Services 存储键，核对注册 URL。成功时输出区块、哈希、子网、发布者与 URL。此检查需要网络，只证明该高度的注册信息，不能证明当前可用性、Agent 身份或实际扣费。工作台不依赖该网络检查。
 
-## Reproduce a handover in the preset scenario<br>复现一次交接
+</details>
 
-1. In the handover console, inspect `job-1`. Its reservation remains in place after the timeout. The simulation supplies the provider request ID `sim-1` in advance.<br>
-   在「交接工作台」查看旧单 `job-1`。超时后保留预留金额，服务端请求号 `sim-1` 由演练预设。
-2. Revoke A’s authority and test a new request from A. The gateway increments the delegation `epoch` from 1 to 2. It returns `A_DENIED` for the old epoch before signing.<br>
-   撤销 A 的权限，再测试 A 新请求。网关将委托代次 `epoch` 从 1 增至 2，旧代次申请在签名前得到 `A_DENIED`。
-3. B may decline, leaving the account owner temporarily responsible, or accept and reconcile the order. Acceptance changes only the handler. The order’s `owner` remains A. Reconciliation constructs queries without resubmitting the original inference request.<br>
-   B 可拒收，由负责人暂管，也可接收并核账。接收只改变处理人，订单的 `owner` 仍为 A。核对旧单只构造查询请求，不重发原始推理请求。
-4. Select ‘缺失’ (Missing), then ‘正常’ (Normal), ‘重复’ (Duplicate), ‘冲突’ (Conflict) and ‘修订版’ (Revised). Watch the amounts reserved and charged. Each selection updates the current ledger.<br>
-   先选「缺失」，再选「正常」「重复」「冲突」「修订版」，观察预留和已扣金额。切换情景会改变当前演练的账本。
-5. The account owner grants B a separate spending limit, for example US$0.500000. B needs at least US$0.002000 available for a new order. Granting a limit incurs no charge. If outstanding commitments are covered and spending is not frozen, B may use the remaining budget before the old order is settled.<br>
-   负责人单独给 B 授额，例如 0.500000 美元。B 发新单时必须仍有至少 0.002000 美元可用。授额本身不扣款。只要预留足够且未冻结，旧单未结清时也可在剩余额度内发新单。
-6. In ‘审计记录’ (Audit log), run the three counterexamples and review the handover report. Export the JSON before resetting. The report contains request digests, events and state, but no reusable signatures. It cannot on its own support independent signature verification or prove that the provider fulfilled the order.<br>
-   在「审计记录」运行三项反例、复核交接单。导出 JSON 后再重置。报告记录请求摘要、事件和状态，不含可重发的签名，无法单凭报告独立验签或证明服务商已经履约。
-
-### How the ledger changes<br>账本如何变化
-
-Amounts are integers in `microUSD`. One US dollar equals 1,000,000 microdollars. Follow the sequence below from an opening balance of 1,000,000 without placing any new orders through B.
-
-金额字段使用整数 `microUSD`，1 美元等于 1,000,000 微美元。以下从初始总额 1,000,000 顺序执行，期间不发 B 的新单。
-
-| Scenario<br>情景 | Reserved `hold`<br>预留 `hold` | Cumulative charges `charged`<br>累计扣费 `charged` | Available balance `available`<br>账面可用 `available` |
-| --- | ---: | ---: | ---: |
-| A times out. The receipt is missing or the request is still pending.<br>A 超时，随后回执缺失或仍在途 | 2,000 | 0 | 998,000 |
-| Normal receipt, revision 2<br>第 2 版正常回执 | 0 | 1,200 | 998,800 |
-| The same revision is read again<br>重复读取同一版 | 0 | 1,200 | 998,800 |
-| Two amounts appear for the same revision. The disputed difference is reserved again.<br>同一版出现两种金额，补回争议预留 | 800 | 1,200 | 998,000 |
-| Revision 3 sets the cumulative charge to 1,500.<br>第 3 版修订为累计 1,500 | 0 | 1,500 | 998,500 |
-
-`app/ledger.js` checks the account, service, business order ID, request ID, unit, revision and amount limits. A later revision replaces the cumulative charge. Earlier revisions cannot add further charges. If released funds have since been used, a dispute can create a `shortfall`. The ledger maintains `total + shortfall = hold + charged + available`. A balance mismatch or shortfall freezes new spending. A risk flag also sets `spendable` to zero. The mismatch is simulated. The application does not fetch a live provider balance.
-
-`app/ledger.js` 核对账户、服务、业务号、请求号、单位、版本和金额边界。更高版本替换累计金额，旧版本不再入账。若已释放的额度被占用，后续争议可能产生 `shortfall`。账本满足 `total + shortfall = hold + charged + available`。余额不符或出现缺口会冻结新支出，风险标记也会使 `spendable` 归零。余额不符由情景触发，没有实时读取服务商余额。
-
-### How the ten review points work<br>10 分复核池
-
-Once A’s authority has been revoked and B accepts the task, `app/review.js` takes a snapshot of the old order. An accurate submission earns five points. A matching review earns five more. Pending, missing and disputed outcomes can all be disclosed honestly. Retries, omissions, false claims of settlement and self-review earn no extra points. A change to a snapshot field invalidates the review and resets the score. Additional queries alone do not.
-
-`app/review.js` 在撤权且 B 接收后，从账本生成旧单快照。按当前状态提交得 5 分，复核一致再得 5 分。待核、缺失和争议都可如实披露。重复操作不累加，漏报、虚假结清、自审情景不新增分数。快照字段变化会使旧复核失效并清零，单纯增加查询次数不会清零。
-
-One visitor can act as the account owner, A, B, the submitter and the reviewer. These roles are simulated, without independent authentication, external validators or on-chain rewards. A full score means only that the disclosure and review exercise is complete.
-
-同一位访客可以操作负责人、A、B、提交方和复核方。角色由程序模拟，没有独立身份认证，也没有外部验证者或链上奖励。满分只表示完成了演练中的披露与核对。
-
-## Preset scenario API and concurrency<br>预设演练的接口与并发
+<details>
+<summary><strong>Preset scenario API and concurrency · 预设演练的接口与并发</strong></summary>
 
 The preset scenario uses a same-origin JSON API. Each POST in this section requires `Content-Type: application/json` and an `Idempotency-Key` of 8–80 lower-case letters, digits or hyphens. The body is limited to 2,048 bytes. Send `{}` when there are no parameters. Never submit live credentials or customer data. The workspace and gateway above use separate rules.
 
@@ -230,7 +272,19 @@ Within a session, each recorded idempotency key is bound to an action and its pa
 
 `app/api.js` 用数据库版本 `v` 做条件更新。先持久化签名中的状态和相关预留，再签名并保存结果。并发冲突时读取最新状态，检查 `RETRY` 或 `IN_FLIGHT`。签名进行中，撤权也可能收到 `IN_FLIGHT`。以撤权成功落库为分界，不能把点击按钮的时间视为生效时间。签名流程中断时保留未决预留，超过 30 秒仍在签名的记录在下一次访问时标记为 `INTERRUPTED`，冻结新支出。数据库写入和外部服务执行之间没有分布式事务。
 
-## Scope of signing and verification<br>签名与验证范围
+</details>
+
+<details>
+<summary><strong>Legacy read-only API · 旧版只读接口</strong></summary>
+
+The preset scenario retains the read-only check documented in the API table below for existing integration tests. Use the POST tool above in the new console. The read-only endpoint reports simulated state only. It cannot reserve credits or replace the authorisation check at signing time.
+
+预设演练保留了下表中的只读检查 API，供已有集成测试使用。新版管理台请使用上面的 POST 工具。只读接口仅查询模拟状态，不能预留积分，也不能代替签名时的授权检查。
+
+</details>
+
+<details>
+<summary><strong>Scope of signing and verification · 签名与验证范围</strong></summary>
 
 By default, `app/sdk_bridge.py` calls the Bittensor 11.3.11 `http_auth.sign` and `http_auth.verify` functions via `app/proof.py`. The edge implementation uses JavaScript in `app/edge-proof.js`. Each implementation has its own fixed pair of public development identities. Within each environment, A and B share a sender. **Never fund these identities or grant them live permissions.**
 
@@ -261,20 +315,10 @@ The gateway can reject new signing requests under an old delegation. It cannot r
 
 上述结果限定了撤权范围。网关能拒绝新的旧代次签名申请，无法撤回已签请求或使密钥副本失效。报告中的 `globallyRevoked`、`trustedProviderReceipts`、`providerAccountChanged`、`externalLiabilityTransferred` 均为 `false`。
 
-## What evidence is still needed for a live deployment?<br>从演练走向真实接入，还缺哪些证据？
+</details>
 
-| Question<br>需要验证的事 | Current evidence<br>当前实现与依据 | Acceptance criteria before deployment<br>上线前的验收条件 |
-| --- | --- | --- |
-| Does revocation cover every spending route?<br>撤权能否覆盖全部付费路径 | The [authorisation check](app/flow.js) and [API concurrency controls](app/api.js) use simulated roles. [API tests](tests/api.test.js) cover refusal of the old delegation, rejection of B before authorisation and expiry of the read-only link.<br>[授权判断](app/flow.js)与[接口并发控制](app/api.js)使用模拟角色。[接口测试](tests/api.test.js)检查旧委托被拒、B 未授额被拒和只读地址失效 | Authenticate each role independently. Ensure agents cannot sign directly. During concurrent revocation, distinguish requests signed before revocation from those refused after it took effect.<br>独立认证各角色，确认 Agent 无直接签名能力，并在并发撤权时逐笔区分撤权前已签与生效后拒绝的请求 |
-| Can an order be recovered if no response arrives?<br>完全没收到响应时能否找回订单 | The [ledger](app/ledger.js) preassigns `sim-1`. The [Yugos API reference](https://www.yugos.ai/docs/api) explains how to retain a request ID and retrieve a receipt. It does not establish that a Gamma account can recover an order by business ID alone.<br>[账本](app/ledger.js)预置 `sim-1`。[Yugos API 参考](https://www.yugos.ai/docs/api)说明了如何保存请求号和读取回执，不能据此推定 Gamma 账户在丢失请求号时也能按业务号找回原单 | Test both cases on the same provider account, with and without a request ID. If no unique match is found, retain the reservation, refer the case for manual review and prevent automatic resubmission.<br>用同一服务账户验证有请求号和无请求号两条路径。找不到唯一匹配时保留预留、转人工核查，禁止自动重发 |
-| Do charges match the provider’s records?<br>账单是否与服务商一致 | [Ledger tests](tests/ledger.test.js) cover duplicate, conflicting and revised synthetic receipts. Revision rules are simulation assumptions. [Interoperability tests](tests/interop.py) check signed bytes, not acceptance by the provider.<br>[账本测试](tests/ledger.test.js)验证合成回执的重复、冲突与修订。版本号和修订规则是演练假设。[互操作测试](tests/interop.py)验证签名字节，未验证服务端接受请求 | Check the query string and signature against `/v1/gamma/balance?hotkey=…` in the [Yugos Gamma example](https://www.yugos.ai/docs/gamma). The offline example omits this parameter. Match each receipt to the balance movement, accounting separately for other spending.<br>以 [Yugos Gamma 示例](https://www.yugos.ai/docs/gamma)中的 `/v1/gamma/balance?hotkey=…` 核对查询串和签名。当前离线样例未带该参数。需将服务商实际回执与余额变动逐笔核对，并排除同期其他消费 |
-| Can a third party verify the handover?<br>交接能否由第三方复核 | The [review logic](app/review.js) and [tests](tests/review.test.js) check a simulated disclosure. The same application generates the report without an independent witness.<br>[复核逻辑](app/review.js)和[复核测试](tests/review.test.js)检查模拟清单。报告由同一应用生成，缺少独立见证 | Separate the identities confirming the handover, retain traceable records of authorisations, receipts and disputes, and verify that subsequent alterations can be detected.<br>由不同身份确认交接，保留可追溯的授权、回执和争议处理记录，并验证事后改动可以被识别 |
-
-**Willingness to pay for Gamma Exit as a standalone product remains unproven.** Start with teams whose agents share a billing account. Compare Gamma Exit with their existing gateway and manual reconciliation using the same timed-out orders. Measure duplicate charges, missed orders, reconciliation time and integration costs. Establish who, if anyone, would pay. Simulation scores provide no evidence of demand.
-
-**团队是否愿意为独立的 Gamma Exit 产品付费，仍待验证。** 优先面向已有多个付费 Agent 共用账户的团队。用同一批超时订单对比现有网关加人工对账与 Gamma Exit，记录重复扣费、漏单、核账用时和接入成本，再确认谁愿意付费。演练积分不能证明客户需求。
-
-## Storage and build process<br>存储与构建
+<details>
+<summary><strong>Storage and build process · 存储与构建</strong></summary>
 
 - The local entry point is `server.js`. It uses Node’s built-in SQLite support via `app/local.js`. The server creates the tables and clears expired records on start-up, then attempts to clear expired records every minute.<br>
   本地入口为 `server.js`，通过 `app/local.js` 使用 Node 内置 SQLite。启动时建表并清理过期记录，随后每分钟尝试清理。
@@ -287,7 +331,28 @@ Protocol references include [Bittensor signed requests](https://www.bittensor.co
 
 协议参考见 [Bittensor Signed requests](https://www.bittensor.com/docs/guides/signed-requests)、[Subnet services](https://www.bittensor.com/docs/guides/services) 和 [Yugos Gamma](https://www.yugos.ai/docs/gamma)。
 
-## Current limitations, gaps and outstanding work<br>当前限制、缺憾与未完成事项
+</details>
+
+---
+
+<details>
+<summary><strong>What evidence is still needed for a live deployment? · 从演练走向真实接入，还缺哪些证据？</strong></summary>
+
+| Question<br>需要验证的事 | Current evidence<br>当前实现与依据 | Acceptance criteria before deployment<br>上线前的验收条件 |
+| --- | --- | --- |
+| Does revocation cover every spending route?<br>撤权能否覆盖全部付费路径 | The [authorisation check](app/flow.js) and [API concurrency controls](app/api.js) use simulated roles. [API tests](tests/api.test.js) cover refusal of the old delegation, rejection of B before authorisation and expiry of the read-only link.<br>[授权判断](app/flow.js)与[接口并发控制](app/api.js)使用模拟角色。[接口测试](tests/api.test.js)检查旧委托被拒、B 未授额被拒和只读地址失效 | Authenticate each role independently. Ensure agents cannot sign directly. During concurrent revocation, distinguish requests signed before revocation from those refused after it took effect.<br>独立认证各角色，确认 Agent 无直接签名能力，并在并发撤权时逐笔区分撤权前已签与生效后拒绝的请求 |
+| Can an order be recovered if no response arrives?<br>完全没收到响应时能否找回订单 | The [ledger](app/ledger.js) preassigns `sim-1`. The [Yugos API reference](https://www.yugos.ai/docs/api) explains how to retain a request ID and retrieve a receipt. It does not establish that a Gamma account can recover an order by business ID alone.<br>[账本](app/ledger.js)预置 `sim-1`。[Yugos API 参考](https://www.yugos.ai/docs/api)说明了如何保存请求号和读取回执，不能据此推定 Gamma 账户在丢失请求号时也能按业务号找回原单 | Test both cases on the same provider account, with and without a request ID. If no unique match is found, retain the reservation, refer the case for manual review and prevent automatic resubmission.<br>用同一服务账户验证有请求号和无请求号两条路径。找不到唯一匹配时保留预留、转人工核查，禁止自动重发 |
+| Do charges match the provider’s records?<br>账单是否与服务商一致 | [Ledger tests](tests/ledger.test.js) cover duplicate, conflicting and revised synthetic receipts. Revision rules are simulation assumptions. [Interoperability tests](tests/interop.py) check signed bytes, not acceptance by the provider.<br>[账本测试](tests/ledger.test.js)验证合成回执的重复、冲突与修订。版本号和修订规则是演练假设。[互操作测试](tests/interop.py)验证签名字节，未验证服务端接受请求 | Check the query string and signature against `/v1/gamma/balance?hotkey=…` in the [Yugos Gamma example](https://www.yugos.ai/docs/gamma). The offline example omits this parameter. Match each receipt to the balance movement, accounting separately for other spending.<br>以 [Yugos Gamma 示例](https://www.yugos.ai/docs/gamma)中的 `/v1/gamma/balance?hotkey=…` 核对查询串和签名。当前离线样例未带该参数。需将服务商实际回执与余额变动逐笔核对，并排除同期其他消费 |
+| Can a third party verify the handover?<br>交接能否由第三方复核 | The [review logic](app/review.js) and [tests](tests/review.test.js) check a simulated disclosure. The same application generates the report without an independent witness.<br>[复核逻辑](app/review.js)和[复核测试](tests/review.test.js)检查模拟清单。报告由同一应用生成，缺少独立见证 | Separate the identities confirming the handover, retain traceable records of authorisations, receipts and disputes, and verify that subsequent alterations can be detected.<br>由不同身份确认交接，保留可追溯的授权、回执和争议处理记录，并验证事后改动可以被识别 |
+
+**Willingness to pay for Gamma Exit as a standalone product remains unproven.** Start with teams whose agents share a billing account. Compare Gamma Exit with their existing gateway and manual reconciliation using the same timed-out orders. Measure duplicate charges, missed orders, reconciliation time and integration costs. Establish who, if anyone, would pay. Simulation scores provide no evidence of demand.
+
+**团队是否愿意为独立的 Gamma Exit 产品付费，仍待验证。** 优先面向已有多个付费 Agent 共用账户的团队。用同一批超时订单对比现有网关加人工对账与 Gamma Exit，记录重复扣费、漏单、核账用时和接入成本，再确认谁愿意付费。演练积分不能证明客户需求。
+
+</details>
+
+<details>
+<summary><strong>Current limitations, gaps and outstanding work · 当前限制、缺憾与未完成事项</strong></summary>
 
 **Scope today.** The [agent workspace](app/workspace.js) lets an external tool reserve test credits. The preset scenario signs sample requests offline. These are separate exercises. Neither sends a paid request to Yugos or moves real funds.
 
@@ -300,6 +365,8 @@ Protocol references include [Bittensor signed requests](https://www.bittensor.co
 **Outstanding work.** The next milestone is an independently verifiable handover on a single provider account. It requires separate agent identities, exclusive control of signing, recovery and reconciliation against live receipts and balances, and independently verifiable records. A paid pilot with teams is still needed to measure the costs and benefits.
 
 **尚未完成。** 下一步要在同一服务商账户下完成可独立核验的交接。仍需分别认证各 Agent、确保签名权由企业独占、找回在途订单并用真实回执和余额逐笔核账，留下可供第三方复核的记录。项目还需通过付费团队试点衡量实际成本与收益。
+
+</details>
 
 ---
 
