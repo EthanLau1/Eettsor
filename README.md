@@ -11,9 +11,9 @@
 **Revoke an agent’s spending authority. Hand over its open orders.**<br>
 **撤销 AI Agent 的消费授权，交接每一笔未结订单。**
 
-Bittensor · Tools and Infrastructure · SN34 / Yugos
+Bittensor · Tools and Infrastructure · SN34 Yugos · SN64 Chutes · SN51 Lium
 
-[Try the MVP · 双单演练](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/) · [Demo deck · 六页路演](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/deck) · [n8n sandbox · 工具沙盒](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/workspace) · [Signature lab · 签名演练](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/audit)
+[Try the MVP · 双单演练](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/) · [Demo deck · 六页路演](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/deck#1) · [n8n sandbox · 工具沙盒](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/workspace) · [Signature lab · 签名演练](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/audit)
 
 Agent A sent two requests. Both responses disappeared. The account shows a total charge of 1,200 microUSD. Could you prove which order incurred the charge before B takes over?
 
@@ -102,8 +102,11 @@ This separate checker recomputes the two fixed orders, balances, policy scores a
 Optional SDK checks use Python 3.12. Create a virtual environment, install [requirements.txt](requirements.txt) and run `npm run test:sdk`.<br>
 可选 SDK 验签使用 Python 3.12。在虚拟环境中安装上述依赖，再运行同一条测试命令。
 
-For n8n, create a sandbox agent in `/workspace`. POST `{"order":"job-1","units":5}` to the displayed URL using an `X-Agent-Key` Header Auth credential. Repeat once, revoke and try a fresh order.<br>
+For n8n, create a sandbox agent in `/workspace`. POST `{"netuid":34,"order":"job-1","units":5}` to the displayed URL using an `X-Agent-Key` Header Auth credential. Repeat once, revoke and try a fresh order.<br>
 在工具沙盒创建 Agent，用 n8n 的 Header Auth 保存测试凭证，向页面给出的地址发送上述 JSON。重复一次，再撤权并尝试新单。请勿使用真实付款密钥。
+
+[Three-subnet comparison · 三子网对照](tests/multisubnet/) — Send the same order ID with netuid 34, 64 and 51. Each publisher gets a separate hold. Omit netuid only for an unscoped Legacy workflow. The SDK + SQLite reference also passed all 60 three-service checks. No paid orders or measured savings.<br>
+用相同单号分别指定子网 34、64、51，每家独立预留。只有旧版无子网流程才省略 netuid。自建 SQLite 加官方 SDK 同样通过三网 60 项检查。未发起付费订单，尚无工时或金额节省证据。
 
 The n8n sandbox transfers orphaned holds to the organization. An owner selects a synthetic receipt before settling. It cannot prove a live charge. The two-order lab and the n8n sandbox have separate records and expire after 30 days and 24 hours respectively. Export the handover before resetting.<br>
 n8n 沙盒在撤权时把未结订单交给企业。管理员先选择模拟回执，再按单号和金额核销。它无法证明真实扣款。双单演练和 n8n 沙盒分别保存 30 天和 24 小时，互不串账。重置前请先导出交接单。
