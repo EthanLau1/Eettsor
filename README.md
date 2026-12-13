@@ -73,6 +73,9 @@ These are reproducible fixture results in one process. Independent operators, li
 
 ## Reproduce · 本地运行
 
+**Zero-install MVP · 免安装演练**　Use Node.js 24+ and run `node mvp.mjs`. Open http://127.0.0.1:4178/ or /deck. The two-order handover, policy trials, export and slides work offline. Optional n8n and signature labs open the hosted site.<br>
+有 Node.js 24 即可运行 `node mvp.mjs`，无需 npm 安装。双单交接、激励、导出、路演均可离线运行。n8n 与验签入口跳转到在线版。完整本地版本使用以下命令。
+
 Node.js 24+ · [Local MVP · 本地演练](http://127.0.0.1:4178/)
 
 ```sh
