@@ -14,18 +14,19 @@ Team · 团队：**Eettsor**
 > **授权必须可以收回。**<br>
 > **已经形成的责任必须延续。**
 
-**Gamma Exit builds economic continuity infrastructure for Bittensor agents.** V17.0 simulates how a team can stop new spending while keeping every open order assigned.<br>
-**Gamma Exit 为 Bittensor 智能体构建经济责任连续性基础设施。** V17.0 模拟团队如何叫停新消费，同时确保每笔未结订单都有人负责。
+**Gamma Exit explores economic continuity for agents on Bittensor.** The V17.0 prototype simulates how a team can block an outgoing agent’s new requests at its gateway and keep track of who follows up on earlier orders.<br>
+**Gamma Exit 探索如何让 Bittensor 上的 Agent 退出后，其经济责任仍有人承接。** V17.0 原型模拟团队如何通过受控网关拒绝已退出 Agent 的新消费请求，并记录每笔旧单由谁跟进。
 
 ## Project overview · 项目导览
 
 <details>
 <summary><strong>01 · Why start with an agent’s exit? · 项目起源与立项原因</strong></summary>
 
-Gamma Exit began in the Tools and Infrastructure track of the Shenzhen Bittensor Ideathon. As intelligence gets cheaper and agents gain authority, how can people retain control over the financial commitments machines make?
+Gamma Exit began in the Tools and Infrastructure track of the Shenzhen Bittensor Ideathon. If AI becomes cheaper and agents gain more authority, how can people retain control over the financial commitments machines make?
 
-Gamma Exit 源于深圳 Bittensor Ideathon 的工具与基础设施赛道。当智能越来越便宜、Agent 获得越来越多权限，人如何保留对机器经济行为的最终控制权？
+Gamma Exit 源于深圳 Bittensor Ideathon 的工具与基础设施赛道。如果 AI 使用成本持续下降、Agent 获得更多权限，人如何保留对机器经济行为的最终控制权？
 
+**Example · 假设场景**<br>
 **10:01** — The team revokes A’s access. **10:05** — A charge arrives. Who can verify it without placing the order again?
 
 **10:01**，团队撤销 A 的权限。**10:05**，账单才到。谁能在不重复下单的情况下核清这笔费用？
@@ -39,7 +40,7 @@ On 18 December 2025, [Visa reported hundreds of agent-initiated transactions](ht
 
 2025 年 12 月 18 日，Visa 披露已与合作伙伴完成数百笔由 Agent 发起的交易。在付费 API 场景中，Yugos 建议对部分失败请求先查回执与计费状态，再决定是否重试。
 
-**Target users · 目标用户** — Teams that frequently switch agents on a shared account. Operators need receipt access, finance staff need order-level charges and holds, and providers can verify a successor’s access.
+**Potential users · 潜在用户** — Teams that frequently switch agents on a shared account. Operators need receipt access, finance staff need order-level charges and holds, and providers could help verify a successor’s access.
 
 多个 Agent 共用账户且频繁交接的平台团队。运维要能查回执，财务要逐单确认费用与预留，服务商可协助核实接手人的查单权限。
 
@@ -50,7 +51,7 @@ On 18 December 2025, [Visa reported hundreds of agent-initiated transactions](ht
 </details>
 
 <details>
-<summary><strong>03 · Why Bittensor? · 为什么从 Bittensor 的两本账切入？</strong></summary>
+<summary><strong>03 · Why Bittensor? · 为什么从 Bittensor 的链上存款与服务余额切入？</strong></summary>
 
 **Example · 示例**　SN34 Yugos　|　**Also tested in simulation · 模拟对照**　SN64 Chutes · SN51 Lium
 
@@ -58,9 +59,9 @@ On 18 December 2025, [Visa reported hundreds of agent-initiated transactions](ht
 
 在 Bittensor Gamma 中，coldkey 可迁移未使用的链上存款，hotkey 用于签署服务请求。迁移存款后，Yugos 已入账的服务余额仍与原 hotkey 关联。
 
-The [Gamma API](https://api.yugos.ai/v1/gamma/openapi.json) looks up receipts by protocol and original idempotency key. An empty result leaves the charge unknown. When A and B share a hotkey, the team needs delegation records to distinguish their orders. [Retry guidance · 重试规则](https://www.yugos.ai/docs/errors)
+The [Yugos Gamma API](https://api.yugos.ai/v1/gamma/openapi.json) accepts an authenticated receipt lookup with a `protocol` query parameter and the original `idempotency-key` header. A `null` result leaves the charge unknown. When A and B share a hotkey, the team needs delegation records to distinguish their orders. [Retry guidance · 重试规则](https://www.yugos.ai/docs/errors)
 
-Yugos 可按协议和原幂等键查回执。空结果不能证明零扣费。A 和 B 共用 hotkey 时，服务商仅凭签名无法区分两者，团队需保留每笔订单的委托记录。
+通过身份验证后，可用查询参数 `protocol` 和请求头中的原始幂等键 `idempotency-key` 向 Yugos 查回执。返回 `null` 时，费用仍未知。A 和 B 共用 hotkey 时，服务商仅凭签名无法区分两者，团队需保留每笔订单的委托记录。
 
 </details>
 
@@ -72,7 +73,7 @@ Yugos 可按协议和原幂等键查回执。空结果不能证明零扣费。A 
 | [Coinbase Wallet MCP](https://docs.cdp.coinbase.com/ai-agents/coinbase-for-agents/wallet-mcp) | Eligible agents can receive a budget and an expiring signing grant.<br>符合条件的 Agent 可获得预算和限时签名授权。 | Who follows up on earlier orders when signing rights expire?<br>签名权限到期后，谁跟进旧单？ |
 | [LiteLLM](https://docs.litellm.ai/docs/proxy/virtual_keys) | Virtual keys control model access and support spend tracking.<br>虚拟密钥可控制模型访问并跟踪支出。 | Can B retrieve A’s receipt without ordering again?<br>B 能否在不重复下单的情况下取回 A 的回执？ |
 | Gamma + Yugos | Deposit control and provider receipt lookup.<br>控制链上存款，查询服务商回执。 | What credit remains tied to the old hotkey after a transfer?<br>存款迁移后，旧 hotkey 仍关联多少服务余额？ |
-| In-house workflow · 企业自建 | A gateway, original keys, a durable queue and reconciliation scripts may cover the same work.<br>网关、原始键、持久队列和核账脚本可能实现相同流程。 | How many manual steps are needed for the same orders?<br>处理同一批订单需要多少人工步骤？ |
+| In-house workflow · 企业自建 | A gateway, original idempotency keys, a durable queue and reconciliation scripts may cover the same work.<br>网关、原始幂等键、持久队列和核账脚本可能实现相同流程。 | How many manual steps are needed for the same orders?<br>处理同一批订单需要多少人工步骤？ |
 | Gamma Exit sandbox · 交接沙盒 | Records who takes over each open order.<br>记录每笔未结订单由谁接手。 | Can B reconcile without inheriting A’s spending authority?<br>B 能否只接手核账，不继承 A 的消费权？ |
 
 Compare configured systems. Documentation alone cannot rule out an integration.<br>
@@ -83,19 +84,20 @@ Compare configured systems. Documentation alone cannot rule out an integration.<
 <details>
 <summary><strong>05 · Who can spend and who checks the bill? · 消费权与核账责任如何分开？</strong></summary>
 
-The organisation covers open orders until B accepts. B takes on reconciliation without inheriting A’s spending authority.<br>
-企业先接管未结订单。B 确认接手后只负责核账，不继承 A 的消费权。
+In the two-order demo, the organisation handles open orders until B accepts. B takes on reconciliation without inheriting A’s spending authority.<br>
+双单演练中，企业先接管未结订单。B 确认接手后只负责核账，不继承 A 的消费权。
 
 | Step · 步骤 | What to verify · 核对要点 |
 | --- | --- |
-| 1 · Revoke / 撤权 | Record the cut-off and try a new request from A through the gateway.<br>记录撤权时刻，再让 A 通过网关尝试新消费。 |
+| 1 · Revoke / 撤权 | Record the signature count at revocation and try a new request from A through the gateway.<br>记录撤权时已签发的请求数，再让 A 通过网关尝试新消费。 |
 | 2 · Assign / 指定 | Preserve the original delegation. Check separately whether B accepted and can look up the order.<br>保留原委托，分别检查 B 是否接受、能否查询原单。 |
 | 3 · Reconcile / 核账 | Match receipts to orders, retain holds for unknown charges and flag conflicts for review.<br>逐单匹配回执，费用未知时保留预留款，证据冲突时转入复核。 |
 
 **Strengths and limits · 优势与不足**
 
-One reproducible report links these steps and identifies missing evidence. Only requests through the gateway are under its control.<br>
-一份可复算的交接报告串起以上三步，指出证据缺口。网关只能控制经过它的请求。
+The two-order export records simulated actions and balances. The workspace inspector separately identifies gaps in a saved snapshot. It cannot query a provider or revoke external access. The two exercises use separate records.
+
+双单导出记录模拟操作与余额。工作区检查器单独分析快照中的证据缺口，无法向服务商查单或撤销外部权限。两项演练的记录相互独立。
 
 </details>
 
@@ -106,9 +108,9 @@ One reproducible report links these steps and identifies missing evidence. Only 
 
 向承担核账成本的工程负责人验证按共享账户订阅的意愿。目前尚未证实有人愿意付费。
 
-**Pilot · 试点** — Give both workflows the same timed-out orders, evidence and lookup rights. Compare unassigned orders, duplicate charges, post-revocation grants to A, unsupported clearances, manual steps and staff time.
+**Pilot · 试点** — Give Gamma Exit and the existing workflow the same timed-out orders, evidence and lookup rights. Compare unassigned orders, duplicate charges, post-revocation grants to A, unsupported clearances, manual steps and staff time.
 
-用同一批超时订单、相同证据和查询权限，对比无人跟进的订单数、重复扣费金额、撤权后仍向 A 签发授权的次数、误结清数、人工步骤与工时。
+让 Gamma Exit 与现有流程使用同一批超时订单、相同证据和查询权限，对比无人跟进的订单数、重复扣费金额、撤权后仍向 A 签发授权的次数、误结清数、人工步骤与工时。
 
 Proceed only if expected savings exceed integration and subscription costs. For rare exceptions, an existing gateway and spreadsheet may cost less.
 
@@ -158,7 +160,7 @@ No wallet or payment required. / 无需钱包或付款。
 **Presentation · 路演资料**
 
 - [View the six-slide deck · 在线查看六页路演](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/deck#1)
-- [Download the PDF · 下载六页路演 PDF](Gamma-Exit-Deck.pdf)
+- [View or download the PDF · 查看或下载六页路演 PDF](Gamma-Exit-Deck.pdf)
 
 </details>
 
@@ -171,9 +173,15 @@ A 提交 X、Y 两单，两次响应都丢了。仅凭 **1,200 微美元** 的�
 
 **Automatic handover · 自动交接**
 
-Choose “Simulate exit and auto-handover”. Grant B 500 microUSD separately, spend 100, simulate conflicting charges, retry, supply the final zero bill and spend again. B’s remaining allowance should read 400, 400 and 300. The ledger in section 10 excludes B’s purchases.
+Select **Simulate exit and auto-handover**. Grant B 500 microUSD separately. Spend 100 as B, simulate conflicting charges, try spending 100 again, supply the final zero bill and spend 100 once more.
 
-选择「模拟 A 退出并自动交接」。单独授予 B 500 微美元，消费 100，注入冲突，再试消费，补回零元终账后再消费。B 的剩余额度应依次为 400、400、300。第 10 节的账本不含 B 的独立新单。
+选择「模拟 A 退出并自动交接」，再「单独授予 B 500」。让 B 消费 100，模拟金额冲突，再试消费 100，补回零元终账后再次消费 100。以上金额单位均为微美元。
+
+| B’s attempt · B 的消费尝试 | Decision · 结果 | B’s remaining allowance · B 剩余额度 | Available budget · 可用总预算 |
+| --- | --- | ---: | ---: |
+| First purchase · 首次消费 | Allowed · 通过 | 400 | 996,700 |
+| During conflict · 账目冲突时 | Blocked · 拒绝 | 400 | 995,900 |
+| After the zero bill · 补回零元终账后 | Allowed · 通过 | 300 | 998,600 |
 
 **Manual exercise after reset · 重置后逐步演练**
 
@@ -182,7 +190,7 @@ Choose “Simulate exit and auto-handover”. Grant B 500 microUSD separately, s
 2. Let B accept the reconciliation work. Test whether B can spend.<br>
    B 只接手核账，试试它能否发起新消费。
 3. Look up the orders. A missing receipt keeps Y open even if both reviewers claim it is settled.<br>
-   查回 X。即使双方都说 Y 已结清，缺少回执时仍保留预留。
+   查询两笔原单。即使双方都说 Y 已结清，只要缺少回执，Y 的预留款就不会释放。
 4. Compare an explicit zero bill with a conflicting charge. A conflict freezes new spending.<br>
    分别演练零费用终账与账单冲突。出现冲突时冻结新支出。
 
@@ -191,10 +199,10 @@ Choose “Simulate exit and auto-handover”. Grant B 500 microUSD separately, s
 <details>
 <summary><strong>10 · When can a hold be released? · 如何读账本、判断何时释放预留款？</strong></summary>
 
-Simulated amounts in microUSD (1,000,000 = 1 USD). Each row uses the same initial budget of 1 USD.<br>
-单位为模拟微美元（100 万微美元等于 1 美元）。每行均从 1 美元预算起算。
+Simulated amounts in microUSD (1,000,000 = 1 USD). Each row starts with 1 USD and excludes B’s purchases. Available budget = initial budget − confirmed charges − holds.<br>
+单位为模拟微美元（100 万微美元等于 1 美元）。每行均从 1 美元预算起算，不含第 09 节中 B 的新消费。可用预算 = 初始预算 − 已核费用 − 预留款。
 
-| Evidence · 证据 | Confirmed · 已核费用 | Reserved · 预留 | Internal balance · 内部余量 |
+| Evidence · 证据 | Confirmed · 已核费用 | Reserved · 预留 | Available budget · 可用预算 |
 | --- | ---: | ---: | ---: |
 | Two open orders · X、Y 均待查 | 0 | 4,000 | 996,000 |
 | X confirmed, Y missing · X 已核，Y 无回执 | 1,200 | 2,000 | 996,800 |
@@ -212,13 +220,13 @@ The last two rows are alternatives. A final zero bill releases Y’s hold. If re
 
 [检查示例旧单 · Inspect a sample order](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/workspace?example=1)
 
-**Sample · 示例** — A’s local access is revoked. B is assigned but has no recorded acceptance. Ask B to confirm. Export the sample snapshot and bilingual report for offline replay (§16).
+**Sample · 示例** — A’s local access is revoked. B is assigned. Acceptance, lookup access and external revocation remain unverified, and the final bill is pending. Ask B to confirm. Replay the exported snapshot and compare it with the bilingual report (§16).
 
-A 的本地权限已撤，B 已被指定，但缺少接受记录。请 B 确认接手，导出示例快照和双语报告，按第 16 节离线复算。
+A 的本地权限已撤，B 已被指定。B 是否接受、能否查单以及 A 的外部权限是否已撤均未核实，费用仍待终账。先请 B 确认接手，再按第 16 节复算导出的快照，与双语报告对照。
 
-**[Workspace · 工作区](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/workspace)** — Select **Inspect handover** beside an order. The loaded snapshot shows assignment, acceptance, lookup rights, billing, external revocation and next steps. Polling continues. When updates arrive, the old report remains exportable until you inspect again. **Export all records** saves `workspace.json`.
+**[Workspace · 工作区](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/workspace)** — Select **Inspect handover** beside an order. The panel reads only the loaded snapshot. Fields without evidence stay unknown. Polling continues. When updates arrive, the old report remains exportable until you inspect again. **Export all records** saves `workspace.json`.
 
-在订单旁选择「检查交接」，查看当前快照中的指定、接受、查单权限、计费、外部撤权和处理建议。轮询照常进行。出现「已有更新」后仍可导出旧报告，点击「重新检查」才生成新结果。「导出完整记录」保存为 `workspace.json`。
+在订单旁选择「检查交接」，面板只读取已加载的快照，缺乏证据的项目显示为未知。轮询照常进行。出现「已有更新」后仍可导出旧报告，点击「重新检查」才生成新结果。「导出完整记录」保存为 `workspace.json`。
 
 </details>
 
@@ -229,19 +237,29 @@ A 的本地权限已撤，B 已被指定，但缺少接受记录。请 B 确认�
 
 **Shared budget · 共享预算**
 
-点击「运行集群交接」。父级 A 与三个下级共享 10 分，不能重复分配。B 接手查账后再退出，企业接手，C 的独立授权仍有效。完整工作区可先设置组织预算，选择父级、角色、子网、期限和数量。批量凭据只显示一次。选中身份可批量撤权。暂停会停止依赖分支，恢复使用需重新授权。外部撤权未核实。
+Select **Run group handover**. A and three descendants share a 10-credit spending cap. Two orders reserve 6 and 4 credits. The next request for 1 credit fails. B takes over the checks, then exits. The organisation takes over and C’s independent grant remains active.
 
-Select Run group handover. A and its three descendants share 10 credits. B takes over checks and exits. The organisation assumes responsibility and C retains its independent grant. In the full workspace set the organisation budget first, then choose parent, role, subnet, lifetime and batch size. Batch keys are displayed once. Select grants to revoke in bulk. Pausing stops dependent branches. Issue a fresh grant to resume. External revocation is unverified.
+点击「运行集群交接」。A 与三个下级共用 10 个模拟积分的消费上限。两笔订单分别预留 6 分和 4 分后，再申请 1 分会被拒绝。B 接手查账后退出，企业接管，C 的独立授权仍有效。
+
+**Workspace · 工作区** — Set the organisation budget before the first grant. Choose parent, role, subnet, lifetime and batch size. Save credentials when issued. Select multiple grants to revoke them together. Pausing stops dependent branches. Resuming requires new grants. External revocation remains unverified.
+
+首次授权前设置组织预算，再选择父级、角色、子网、期限和数量。批量凭据仅在签发时显示，请妥善保存。可选中多个身份批量撤权。暂停会停用依赖分支，恢复使用需重新授权。外部撤权尚未核实。
 
 **Scale test · 规模实验**
 
-**One Human. Thousands of Agents.** We want routine handovers to run automatically so people can focus on exceptions. The simulation tests software behaviour. The time a real administrator would spend remains unknown.
+**Goal · 目标** — One human. Thousands of agents. Automate routine handovers so people handle exceptions. Actual staff time remains unmeasured.<br>
+一个人，管理成千上万个 Agent。目标是自动完成日常交接，让人只处理异常。实际管理工时尚未测量。
 
-**一个人，管理成千上万个 Agent。** 我们希望让系统自动完成日常交接与核账，人只处理异常。本次模拟验证软件行为，真实管理员需要投入多少时间仍待实测。
+**Browser · 浏览器** — In the [MVP](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/), select 1,000 agents under **Scale test**. This runs in memory without signing or a database restart.<br>
+在[线上工作台](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/)的「规模实验」中选择 1,000 个 Agent。浏览器只做内存模拟，不执行签名或数据库重启。
 
-Open the [MVP](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/) and select 1,000 agents under Scale test. The browser runs a simulation in memory. In a separate signed SQLite restart test, 99,300 of 100,000 simulated orders closed automatically. The remaining 500 missing receipts and 200 disputes kept 700 credits reserved. Three runs with the same seed agreed. The SQL baseline also had no accounting errors. [Methods and controls](evidence/README.md)
+**Local benchmark · 本地基准测试** — The [signature and SQLite restart test](evidence/README.md) used 100,000 synthetic orders. Of the 99,300 automatically reconciled, 89,300 cost one credit and 10,000 cost zero. Missing receipts (500) and disputes (200) kept 700 credits reserved.
 
-打开[线上工作台](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/)，在「规模实验」选择 1,000 个 Agent。浏览器运行内存模拟。另行开展的本地签名与 SQLite 重启实验中，100,000 笔模拟订单自动核清 99,300 笔，500 笔缺回执，200 笔争议，共保留 700 分。同一随机种子重复三轮，结果一致。自建 SQL 对照也没有错账。[复现与对照](evidence/README.md)
+[本地签名与 SQLite 重启测试](evidence/README.md)使用 100,000 笔模拟订单。自动核清的 99,300 笔中，89,300 笔各扣 1 分，10,000 笔为零费用。另有 500 笔缺回执、200 笔有争议，共保留 700 分。
+
+The fixture fixes the exception rate at 0.7%. Three recorded runs with the same seed agreed. The SQL reference also made zero classification or ownership errors. **99.3% describes this sample only.**
+
+样本预设了 0.7% 的异常比例。留存的三轮同种子实验结果一致，自建 SQL 对照的订单分类和责任归属也均无错误。**99.3% 仅代表这组样本，不能预测真实核清率。**
 
 </details>
 
@@ -259,12 +277,12 @@ Open the [MVP](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/) and se
 | Treat a missing receipt as zero · 空回执当零 | 50 | 1 | 2 shadow · 只读旁测 |
 | Check evidence · 逐单核证 | 60 | 0 | 8 priority · 优先任务 |
 
-Correct +5, ordinary error 0, unsafe clearance −5. Eligibility requires at least three correct per class and zero unsafe clearances. Each role competes with a fixed 50-point reference policy. The winner runs eight local tasks, the other runs two shadow checks. Dispatch affects only local read-only work. It cannot change balances, grants or payments.
+Correct +5, ordinary error 0, unsafe clearance −5. Eligibility requires at least three correct per class and zero unsafe clearances. Each role competes with a fixed 50-point reference policy. A qualifying policy must beat 50 to receive eight priority tasks. Otherwise it receives two shadow checks. The reference handles the remaining tasks. Dispatch affects only local read-only work. It cannot change balances, grants or payments.
 
-正确 +5，普通误判 0，危险放行 −5。每类至少答对 3 题且无误放行才有资格。每个角色与固定 50 分的参考策略竞争。胜者执行 8 项任务，另一方执行 2 项旁测。分配只影响本地只读任务，不决定余额、授权或付款。
+正确 +5，普通误判 0，危险放行 −5。每类至少答对 3 题且无误放行才有资格。每个角色与固定 50 分的参考策略竞争。合格策略还须超过 50 分才能获得 8 项优先任务，否则仅获 2 项旁测，其余由参考策略执行。分配只影响本地只读任务，不决定余额、授权或付款。
 
-These are reproducible fixture results in one process. Independent operators, live payments, token rewards and savings over a competent in-house workflow remain unverified.<br>
-以上为单进程模拟结果。未验证独立运营者参与、真实支付、代币奖励或相对成熟自建方案的成本优势。
+These trials run in one process. In a [separate 100,000-case evaluation](evidence/holdout.json), both the evidence policy and deterministic baseline made zero errors. The sample shows no advantage from incentives. Independent operators, live payments, token rewards and savings over a competent in-house workflow remain unverified.<br>
+以上为单进程模拟结果。在另一个十万例评测集中，逐单核证策略与确定性基线均无错误，尚未显示引入激励的收益。未验证独立运营者参与、真实支付、代币奖励或相对成熟自建方案的成本优势。
 
 </details>
 
@@ -277,9 +295,9 @@ The separate n8n experiment used Subtensor localnet subnet 2 and a mock provider
 
 独立 n8n 联测使用 Subtensor 本地链子网 2 和模拟服务商。在线演示没有真实 SN34 结算。网关只能控制经它发起的新授权，不能追回已签请求或让其他私钥副本失效。内部责任交接不会自动改变对外付款义务。
 
-`npm test` 包含重启、101 单、顺序与退款回归。工作区导出含完整历史，不含密钥。本地 SQLite 在工作区访问到期后保留脱敏历史。托管适配器仅随请求推进，关闭页面后不会持续后台轮询。V17.0 的真实案例、专职 Agent 和独立替代实现均待验证。
+`npm test` 包含重启、101 单、顺序与退款回归。工作区导出包含当前快照中的订单与事件，排除工具密钥，但仍可能保留名称和单号。完整本地版在工作区到期后将去除工具密钥的历史存入 SQLite。托管适配器仅随请求推进，关闭页面后不会持续后台轮询。V17.0 的真实案例、专职 Agent 和独立替代实现均待验证。
 
-`npm test` covers restarts, 101 orders, receipt order and refunds. Workspace exports include full history without keys. Local SQLite keeps a key-free archive after workspace access expires. The hosted adapter advances on requests only. Closing the page stops browser polling. Field evidence, a specialist agent and independent replacement remain unverified.
+`npm test` covers restarts, 101 orders, receipt order and refunds. Workspace exports include snapshot orders and events. Tool keys are omitted, but names and order IDs can remain. The full local server archives expired workspaces in SQLite after removing tool keys. The hosted adapter advances on requests only. Closing the page stops browser polling. Field evidence, a specialist agent and independent replacement remain unverified.
 
 </details>
 
@@ -288,8 +306,8 @@ The separate n8n experiment used Subtensor localnet subnet 2 and a mock provider
 <details>
 <summary><strong>15 · Local and offline setup · 免安装演练、完整服务与离线包</strong></summary>
 
-**Zero-install MVP · 免安装演练**　Use Node.js 24+ and run `node mvp.mjs`. Open the address printed in the terminal. Two-order and group handovers, scale replay, policy trials, export and slides work offline. The sample check, workspace and signature lab open the hosted site in this minimal edition. For the full local edition, run the commands below.<br>
-有 Node.js 24 即可运行 `node mvp.mjs`，在浏览器打开终端显示的地址，无需 npm 安装。双单与集群交接、规模实验、激励、导出、路演均可离线运行。示例检查、工作区与验签入口跳转到在线版。完整本地版本使用以下命令。
+**Zero-install MVP · 免安装演练**　Use Node.js 24+ and run `node mvp.mjs`. Open the address printed in the terminal. Two-order and group handovers, scale replay, policy trials, export and slides work offline. The sample check, workspace and signature lab open the hosted site in this minimal edition. For the full local edition, stop the minimal server first. Both default to `http://127.0.0.1:4178`. Run the following in a POSIX shell.<br>
+有 Node.js 24 即可运行 `node mvp.mjs`，在浏览器打开终端显示的地址，无需 npm 安装。双单与集群交接、规模实验、激励、导出、路演均可离线运行。示例检查、工作区与验签入口跳转到在线版。切换到完整本地版前先停止免安装版，两者默认都使用 `http://127.0.0.1:4178`。在 macOS 或 Linux 终端运行以下命令。
 
 ```sh
 npm ci
@@ -298,9 +316,13 @@ npm test
 GE_ENGINE=edge npm start
 ```
 
-**Full offline edition · 完整离线版**　After installing dependencies, run `node tools/build.js --offline` and copy `dist/offline/` to a machine with Node 24+. Run `node mvp.mjs` there for all demos, including sample inspection. Run `node inspect-handover.mjs` with the flags in section 16 to replay a snapshot. No connection to the original site is needed.
+**Full offline edition · 完整离线版**　After installing dependencies, run `node tools/build.js --offline` and copy `dist/offline/` to a machine with Node 24+. Run `node mvp.mjs` there for all demos, including sample inspection. The bundled checker and sample sit together in this directory. Replay them offline as follows.
 
-安装依赖后运行 `node tools/build.js --offline`，复制 `dist/offline/` 至装有 Node 24+ 的机器。在该目录运行 `node mvp.mjs` 可离线使用所有演练和检查功能。将第 16 节复算命令的脚本路径替换为 `inspect-handover.mjs` 即可使用打包的检查器。
+安装依赖后运行 `node tools/build.js --offline`，复制 `dist/offline/` 至装有 Node 24+ 的机器。在该目录运行 `node mvp.mjs` 可离线使用所有演练和检查功能。打包的检查器与样本位于同一目录，可直接离线复算。
+
+```sh
+node inspect-handover.mjs --source history-v1 --file history.json --at 2026-12-01T12:00:00Z
+```
 
 **Browser views · 页面与脚本**
 
@@ -312,13 +334,17 @@ All four views use native browser controls, shared styles and routing. The two-o
 <details>
 <summary><strong>16 · Snapshot replay, history and privacy · 快照复算、历史格式与隐私</strong></summary>
 
-安装项目依赖后，以下命令可在断开原站时复算。首条使用随附的合成历史案例，第二条示意如何使用原工作区导出。若使用网页示例快照，请把文件名改为 `sample-workspace.json`。将检查时刻、单号和子网换成报告的 UTC 时间及对应原单。留空筛选条件会列出全部候选。请把输出另存到新文件。
+Run from the repository root after installing dependencies. The first command replays the bundled history. For the second, save the sample snapshot from §11 as `sample-workspace.json`. Use the report’s UTC timestamp for an exact comparison. The third command runs tests.
 
-With dependencies installed, replay offline using the synthetic fixture or your own workspace export. For the browser sample, use `sample-workspace.json` in place of `workspace.json`. In the second command use the report's exact UTC time and the original order and subnet. Omit filters to include every candidate. Save output separately from the input.
+安装依赖后在仓库根目录运行。第一条复算随附历史案例。第二条使用第 11 节导出的示例快照 `sample-workspace.json`，精确对照时请将示例时间替换为报告中的 UTC 检查时间。第三条运行测试。
+
+For your own `workspace.json`, replace the filename and filters. Omit filters for all orders. Check the result count and save output separately. Use the original snapshot as input and the bilingual report for comparison.
+
+使用自己的 `workspace.json` 时，替换文件名和筛选条件。省略筛选条件可列出全部订单。检查匹配数量，另存输出。复算需要原始快照，双语报告仅供对照。
 
 ```sh
 node tools/inspect-handover.mjs --source history-v1 --file tests/fixtures/handover/history.json --at 2026-12-01T12:00:00Z
-node tools/inspect-handover.mjs --source workspace-v16 --file workspace.json --at 2026-12-13T12:00:00Z --order sample-01 --netuid 34
+node tools/inspect-handover.mjs --source workspace-v16 --file sample-workspace.json --at 2026-12-13T12:00:00Z --order sample-01 --netuid 34
 node --test tests/handover-inspection.test.js tests/bilingual.test.js
 ```
 
@@ -337,7 +363,7 @@ Use only authorised, redacted cases in the [history-v1 format](tests/fixtures/ha
 
 | Field · 字段 | Rule · 规则 |
 | --- | --- |
-| `caseId`, `network`, `payer`, `netuid`, `publisher`, `protocol` | Required. Opaque IDs use 1–160 ASCII letters, digits or `_.:-`.<br>均必填。标识符限 1–160 个 ASCII 字母、数字或 `_.:-`。 |
+| `caseId`, `network`, `payer`, `netuid`, `publisher`, `protocol` | Required. `netuid` is a non-negative safe integer. Other IDs use 1–160 ASCII letters, digits or `_.:-`.<br>均必填。`netuid` 为非负安全整数，其他标识符限 1–160 个 ASCII 字母、数字或 `_.:-`。 |
 | `orderDigest` | 64 lower-case hexadecimal characters.<br>64 位小写十六进制字符。 |
 | `origin`, `handler` | Optional original agent and handler.<br>原智能体和接手人均可选。 |
 | `observations` | At least one entry. Each needs `at` (UTC ending in Z), `source` and `result`.<br>至少一条，每条须有时间（UTC，以 Z 结尾）、来源和结果。 |
@@ -345,9 +371,9 @@ Use only authorised, redacted cases in the [history-v1 format](tests/fixtures/ha
 **Observation results · 观察结果**
 
 - **Acceptance · 接受交接** — `accepted`, `declined`. Record the actor in `actor`. / 接受或拒绝均须记录操作人。
-- **Lookup · 原单查询** — `observed`, `denied`, `revoked`. Include `actor`, `action=lookup` and an ordered integer `grant`. / 须记录操作人、查询动作与可比较的整数授权序号。
+- **Lookup · 原单查询** — `observed`, `denied`, `revoked`. Requires `actor` and `action=lookup`. Without a comparable non-negative `grant` sequence, access remains unverified. / 必须记录操作人和查询动作。缺少可比较的非负整数授权序号时，查询权限仍未核实。
 - **External revocation · 外部撤权** — `observed_revoked` (revocation observed / 已观察到撤权), `residual` (access remains / 仍有权限)。
-- **Order · 原单** — `no_match`, `timeout`, `pending`, `final`, `disputed` (无匹配、超时、待定、终账、争议)。Compare integer revisions (`revision`) only within one source and unit (`unit`). Supply `amount` as a non-negative integer string in minor units. Missing amounts stay unknown. / 只比较同来源、同单位的整数修订号。终账金额用最小单位的非负整数字符串表示，缺失时保持未知。
+- **Order · 原单** — `no_match`, `timeout`, `pending`, `final`, `disputed` (无匹配、超时、待定、终账、争议)。For `pending`, `final` and `disputed`, missing `revision`, mixed sources or conflicting units cause a dispute. The highest comparable revision takes precedence. A final bill needs `unit` and `amount` (a non-negative integer string in minor units) to establish a charge. / 待定、终账或争议记录缺少修订号、来源不一或单位冲突时，按争议处理。可比较时以最高修订号为准。终账须有单位和金额才能认定费用。金额用最小单位的非负整数字符串表示。
 - **Optional fields · 可选字段** — `scope` (subnet / 子网), `until`, `requester`, `signer`, `evidence`。
 
 - 边界 / Limits — 预先脱敏，勿传密钥、请求体、个人资料。摘要和别名用于对照，不能证明来源、当前权限或服务商已结清。工作区订单引用仅在该快照内解释，汇总风险可重叠。 / Redact before use. Never include secrets, request bodies or personal data. Digests and aliases support comparison only. They do not authenticate sources, current rights or settlement. Interpret workspace references within one snapshot. Risk counts overlap.
@@ -355,17 +381,17 @@ Use only authorised, redacted cases in the [history-v1 format](tests/fixtures/ha
 </details>
 
 <details>
-<summary><strong>17 · Verify the export and SDK signatures · 双单导出复核与 SDK 验签</strong></summary>
+<summary><strong>17 · Verify the export and test SDK signatures separately · 双单导出复核与 SDK 验签</strong></summary>
 
 ```sh
 node tests/verify-export.mjs gamma-exit.json
 ```
 
-This separate checker recomputes the two fixed orders, balances, policy scores and dispatch without importing application logic. A passing file can still be synthetic or forged.<br>
+This separate checker recomputes the two fixed orders, balances, policy scores and dispatch without importing application logic. Passing establishes internal consistency only. It cannot prove provenance, log completeness or payment.<br>
 独立脚本按公开样例检查订单、余额、评分与分配，不依赖应用计算代码。通过仅说明内部一致，不证明文件来源、日志完整性或真实扣费。
 
-Optional SDK checks use Python 3.12. Create a virtual environment, install [requirements.txt](requirements.txt) and run `npm run test:sdk`.<br>
-可选 SDK 验签使用 Python 3.12。在虚拟环境中安装上述依赖，再运行同一条测试命令。
+The optional Python 3.12 SDK tests check signature interoperability separately. Create a virtual environment, install [requirements.txt](requirements.txt) and run `npm run test:sdk`.<br>
+另用 Python 3.12 运行可选的 SDK 签名互操作测试。在虚拟环境中安装上述依赖，再运行同一条测试命令。
 
 </details>
 
@@ -374,22 +400,37 @@ Optional SDK checks use Python 3.12. Create a virtual environment, install [requ
 
 **1 · Test revocation / 验证撤权**
 
-For n8n, create a sandbox agent in `/workspace`. POST `{"netuid":34,"order":"job-1","units":5}` to the displayed URL using an `X-Agent-Key` Header Auth credential. Repeat once, revoke and try a fresh order. Never use a live payment key.<br>
-在工具沙盒创建 Agent，用 n8n 的 Header Auth 保存测试凭证，通过 `X-Agent-Key` 向页面给出的地址 POST 上述 JSON。重复一次，再撤权并尝试新单。请勿使用真实付款密钥。
+In `/workspace`, create a spending agent with at least 5 available credits and access to subnet 34. POST `{"netuid":34,"order":"job-1","units":5}` to the displayed URL using an `X-Agent-Key` Header Auth credential. Repeat once, revoke and try a fresh order. Never use a live payment key.<br>
+在工作区创建可向子网 34 消费、可用额度至少 5 分的 Agent，用 n8n 的 Header Auth 保存测试凭证，通过 `X-Agent-Key` 向页面给出的地址 POST 上述 JSON。重复一次，再撤权并尝试新单。请勿使用真实付款密钥。
+
+Check `decision` in the JSON response. Expect `ALLOW`, `REPLAY`, then `DENY_REVOKED`. HTTP 200 alone does not indicate approval. A different order ID can create another hold before revocation.
+
+查看 JSON 中的 `decision`，依次应为允许、重放、撤权后拒绝。HTTP 200 仅表示接口返回成功。撤权前更换单号可能产生新的预留。
 
 **2 · Check isolation / 检查隔离**
 
-[Three-subnet comparison · 三子网对照](tests/multisubnet/) — Send the same order ID with netuid 34, 64 and 51. Each publisher gets a separate hold. Omit netuid only for an unscoped Legacy workflow. The SDK + SQLite reference also passed all 60 three-service checks. No paid orders or measured savings.<br>
-用相同单号分别指定子网 34、64、51，每家独立预留。只有旧版无子网流程才省略 netuid。自建 SQLite 加官方 SDK 同样通过三网 60 项检查。未发起付费订单，尚无工时或金额节省证据。
+[Three-subnet comparison · 三子网对照](tests/multisubnet/) — Use a fresh active spending agent with no subnet restriction and enough budget for all three orders. Send the same order ID with `netuid` 34, 64 and 51. Each publisher gets a separate hold. Omit `netuid` only for Legacy orders. Both the Gamma Exit client and SDK + SQLite reference passed 60/60 cumulative local checks using public specifications. No paid requests or measured savings.
+
+换用未撤权、不限子网且额度足够三单的消费 Agent。用同一单号分别指定子网 34、64、51，每家独立预留。只有旧版无子网订单才省略子网编号。基于公开规范的本地对照中，Gamma Exit 客户端和自建 SDK + SQLite 方案均通过累计 60 项检查。未发起付费请求，也未测出节省的工时或费用。
 
 **3 · Delegate / 发放子级授权**
 
-`POST /api/delegate` · 使用父级工具密钥作为 `X-Agent-Key`。请求体示例 / Supply the parent's tool key in `X-Agent-Key`. Example body — `{"name":"A1","units":5,"scope":34,"lifetime":600,"automatic":true}`. 返回的子级密钥只展示一次，不得公开。并发冲突返回 RETRY 时，核对状态后用原单号重试。 / Keep the one-time child key private. On RETRY check state and retry the original order ID.
+`POST /api/delegate` — Use a fresh, active parent agent’s spending key in `X-Agent-Key`. The example grants up to 5 credits on subnet 34 for at most 600 seconds, subject to the parent and workspace limits. The response returns the child key once. Keep it private.
+
+另建有消费权的父级 Agent，使用它的工具密钥作为 `X-Agent-Key`。示例授予子级在子网 34 最多 5 分、最长 600 秒的权限，受父级和工作区限制。子级密钥仅在签发时返回，请妥善保存。
+
+```json
+{"name":"A1","units":5,"scope":34,"lifetime":600,"automatic":true}
+```
+
+On `RETRY`, check state first. Delegation uses a child name. For a gateway order retry, reuse the original order ID and payload.
+
+遇到 `RETRY` 先核对状态。子授权按名称创建，不接收订单号。重试网关订单时才需沿用原单号和原请求内容。
 
 **4 · Export before reset / 重置前导出**
 
-The n8n sandbox transfers orphaned holds to the organisation. The local server polls automatic mock receipts every second. Manual mode retains the owner-selected exercise. It cannot prove a live charge. The two-order lab and the n8n sandbox have separate records and expire after 30 days and 24 hours respectively. Export the handover before resetting.<br>
-n8n 沙盒在撤权时把未结订单交给企业。本地服务每秒检查自动模拟回执，手动演练仍可由管理员选择回执。它无法证明真实扣款。双单演练和 n8n 沙盒的访问期分别为 30 天和 24 小时，互不串账。重置前请先导出交接单。
+On revocation, pending orders go to the designated active successor if eligible, otherwise to the organisation. The full local server checks every second for mock receipts due for review. Manual mode retains the owner-selected exercise. It cannot prove a live charge. The two-order demo and n8n sandbox have separate sessions lasting 30 days and 24 hours respectively. Export the handover before resetting.<br>
+撤权时，沙盒将未结订单交给仍有效且未被连带撤权的指定接手人，否则由企业接管。完整本地服务每秒检查哪些模拟回执已到查询时间，手动演练仍可由管理员选择回执。它无法证明真实扣款。双单演练和 n8n 沙盒的访问期分别为 30 天和 24 小时，互不串账。重置前请先导出交接单。
 
 </details>
 
@@ -410,7 +451,7 @@ n8n 沙盒在撤权时把未结订单交给企业。本地服务每秒检查自�
 
 发布前运行上述双语与路演测试。发布、改版或入口变更后，在手机和电脑上复查原链接。
 
-V01–V11 覆盖只读复算、证据顺序和隔离。V12 需另在 390、1440 宽的浏览器切换语言，验证检查无新增请求、刷新保留旧报告、重新检查反映新数据。 / V01–V11 cover replay, ordering and isolation. For V12 also switch languages at 390 and 1440 px, verify zero inspection requests and check that refresh preserves the old report until reinspection.
+交接检查用例 V01–V11 覆盖只读复算、证据顺序和隔离。用例 V12 还需在视口宽度为 390 和 1440 像素时切换语言，验证检查无新增请求、后台轮询保留旧报告、重新检查反映新数据。 / Handover cases V01–V11 cover read-only replay, ordering and isolation. For V12 also switch languages at 390 and 1440 px, verify zero inspection requests and check that background polling preserves the old report until reinspection.
 
 </details>
 
