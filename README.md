@@ -90,7 +90,7 @@ npm test
 GE_ENGINE=edge npm start
 ```
 
-**Check an exported handover · 复算导出的交接单**
+**Check the two-order MVP export · 复算双单工作台导出的交接单**
 
 ```sh
 node tests/verify-export.mjs gamma-exit.json
@@ -111,6 +111,9 @@ n8n 沙盒在撤权时把未结订单交给企业。管理员先选择模拟回�
 ## Limits · 验证边界
 
 [Localnet log](tests/custody/n8n-localnet.txt) · [Reproduction steps](tests/custody/) · [Pairwise policy tests](tests/race.test.js)
+
+All four views use native browser controls. The two-order desk and deck share one script. The n8n sandbox and signature lab load their own scripts only when opened. The signature lab has a separate single-order audit format and a legacy disclosure exercise.<br>
+四个入口共用基础样式和页面路由。双单工作台与路演使用同一份脚本。n8n 和签名演练按需加载。签名演练保留旧版单笔披露规则，单笔审计导出不适用双单复算脚本。
 
 The separate n8n experiment used Subtensor localnet subnet 2 and a mock provider. The hosted demo does not settle live SN34 charges. A gateway can refuse new requests only on paths it controls. Copied keys and previously signed requests remain risks.
 

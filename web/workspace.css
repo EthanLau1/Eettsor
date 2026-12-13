@@ -1,0 +1,12 @@
+#workspace{overflow-wrap:anywhere}
+#workspace>aside{margin-top:16px}
+#workspace aside .title{border-top:1px solid var(--edge);padding-top:12px}
+#workspace .stats .title{display:block;margin:0}
+#workspace form{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:18px}
+#workspace label{flex:1;min-width:120px;color:var(--sub);font-size:14px}
+#workspace input{display:block;width:100%;padding:10px;margin-top:4px;background:var(--bg);color:inherit;border:1px solid #45635b;border-radius:7px;font:inherit;font-size:16px;line-height:1.3}
+#workspace input:focus{outline:2px solid var(--mint)}
+#workspace .actions{align-items:end}
+#workspace form button{background:var(--mint);color:var(--bg)}
+#closeSetup{margin-top:14px}
+@media(max-width:800px){#workspace>section:not(.stats){grid-template-columns:1fr}}

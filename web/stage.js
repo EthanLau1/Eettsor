@@ -3,7 +3,7 @@ const policies = {proof:'逐单核证', mistake:'误把空回执当零', clear:'
 const status = {pending:'待查', unknown:'缺回执', settled:'已核费', conflict:'有争议'}
 const fmt = n => Number(n).toLocaleString('en-US')
 const button = (id,label,off=false) => `<button data-act="${id}" ${off?'disabled':''}>${label}</button>`
-const brand = `<header><a href="/" class="brand">Γ <span>Gamma Exit</span></a><nav><a href="/workspace">连接 n8n</a><a href="${deck?'/':'/deck'}">${deck?'交接工作台':'案例演示'} ↗</a></nav></header>`
+const brand = `<header><a href="/" class="brand">Γ <span>Gamma Exit</span></a><nav><a href="/audit">签名演练</a><a href="/workspace">连接 n8n</a><a href="${deck?'/':'/deck'}">${deck?'交接工作台':'案例演示'}</a></nav></header>`
 const credit = 'Eettsor　/　Ethan'
 const slides = [
  ['01　问题','你真的能够关掉<br>一个 AI Agent 吗？','A 发出两笔请求，响应都丢了。换成 B 后，账户显示已扣 1,200 微美元。哪一笔该结清？',['X 1,200　Y 0','X 0　Y 1,200','X 500　Y 700']],
@@ -16,9 +16,10 @@ const slides = [
 let page = 0, state, busy = false
 function present(i) {
   page = Math.min(slides.length-1, Math.max(0,i))
+  document.title = "Gamma Exit · 路演 "+(page+1)+"/6"
   const [label,title,caption,list] = slides[page]
   root.innerHTML = brand+`<article aria-live="polite"><small>BITTENSOR　/　SN34　　${label}</small><h1>${title}</h1><p>${caption}</p><section>${list.map(x=>`<b>${x}</b>`).join('')}</section>
-    <footer>${page===5?credit:`0${page+1}　/　06`}<nav>${button('prev','← 上一页',!page)}${page<5?button('next','下一页 →'):'<a href="/">进入演练 ↗</a>'}</nav></footer></article>`
+    <footer>${page===5?credit:`0${page+1}　/　06`}<nav>${button('prev','上一页',!page)}${page<5?button('next','下一页'):'<a href="/">进入演练</a>'}</nav></footer></article>`
 }
 function role(key,label) {
   const r = state.race[key], n = r.jobs.filter(j=>j.selected).length
@@ -31,22 +32,22 @@ function render() {
   const {revoked, handler, orders, charged, hold, available, frozen, events} = state
   const b = handler==='B', ready = orders[0].status==='settled', y = orders[1].status
   root.innerHTML = brand+`<main><small>BITTENSOR　/　SN34　·　YUGOS　　模拟账户</small>
-    <div class="title"><h1>Agent 交接工作台</h1><nav>${button('export','导出交接单 ↓')}${button('reset','重置')}</nav></div>
+    <div class="title"><h1>Agent 交接工作台</h1><nav>${button('export','导出交接单')}${button('reset','重置')}</nav></div>
     <p>两笔请求超时，账户共扣 1,200 微美元。先撤销 A，再由 B 查明每笔费用。全程不动用真实资金。</p>
-    <section class="stats">${[['已核费用',charged],['仍预留',hold],[frozen?'冻结余量':'账面余量',available],['B 可新消费',0]].map(([k,v])=>`<div><small>${k} · μUSD</small><h2>${fmt(v)}</h2></div>`).join('')}</section>
+    <section class="stats">${[['已核费用',charged],['仍预留',hold],[frozen?'冻结余量':'账面余量',available],['B 可新消费',state.allowanceB]].map(([k,v])=>`<div><small>${k} · μUSD</small><h2>${fmt(v)}</h2></div>`).join('')}</section>
     <div class="grid"><aside><small>01　授权交接</small><h3>A ${revoked?'已撤权':'可签发'}　→　${handler} 跟进</h3>
     <div class="actions">${button('revoke','撤销 A',revoked)}${button('probe','测试 A 新消费',!revoked)}${button('accept','B 只读接手',!revoked||b)}${button('buy','测试 B 新消费',!b)}${button('decline','交回企业',!b)}</div>
     <p>仅限受控网关。旧密钥副本与已签请求仍可能生效。</p></aside>
     <aside><small>02　原单查证　/　μUSD</small>
     <table><thead><tr><th>原单</th><th>状态</th><th>确认费用</th><th>保留</th></tr></thead><tbody>${orders.map(o=>`<tr><td>${o.id}</td><td>${status[o.status]}</td><td>${o.status==='settled'?fmt(o.charge):'—'}</td><td>${fmt(o.hold)}</td></tr>`).join('')}</tbody></table>
-    <div class="actions">${button('lookup','查询两笔原单',!b)}${button('zero','补回零元终账',!ready||!b)}${button('conflict','模拟金额冲突',!ready||!b)}${button('collude','双人虚报结清',!b||y==='settled')}</div>
+    <div class="actions">${button('lookup','查询两笔原单',!revoked)}${button('zero','补回零元终账',!ready||!revoked)}${button('conflict','模拟金额冲突',!ready||!revoked)}${button('collude','双人虚报结清',!b||y!=='unknown')}</div>
     <p>${frozen?'金额冲突，冻结新支出，企业复核。':y==='settled'?'两笔已核，B 仍不能消费。':ready?'查无回执不等于免费。Y 仍须追查。':'查账不会再次购买。'}</p></aside></div>
     <details><summary>交接日志　·　${events.length} 条</summary><ol id="events"></ol></details><output aria-live="polite"></output>
     <aside><small>03　激励试算　/　12 个合成案例</small><h3>各自判断，凭证据得分</h3>
     <p>选择策略即重新评测。正确 +5，普通错误 0，误放 −5。核费、待查、争议每类至少命中 3/4，且不得误放。</p>
     <section class="players">${role('sender','交接方')}${role('reviewer','复核方')}</section>
     <p>亮格是候选程序获得的任务。优胜者获得 8 次优先调用，另 2 次只读旁路复核交给对照程序。对照得分 ${state.race.baseline.score}。仅为本地程序分配，无代币奖励。</p></aside>
-    <footer>${credit}<a href="https://github.com/EthanLau1/Eettsor">GitHub ↗</a></footer></main>`
+    <footer>${credit}<a href="https://github.com/EthanLau1/Eettsor">GitHub</a></footer></main>`
   document.querySelector('output').textContent = events.at(-1)||'等待交接'
   for(const e of events) document.querySelector('#events').appendChild(document.createElement('li')).textContent=e
 }
@@ -78,4 +79,5 @@ root.onchange=()=>sync('race')
 if(deck){
   present(0)
   document.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')present(page+(e.key==='ArrowRight'?1:-1))}
-}else sync()
+}else if (location.hash==='#demo') location.replace('/audit')
+else sync()

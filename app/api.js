@@ -3,18 +3,10 @@ import { workspace } from './workspace.js'
 import { allowed, begin, prepare, complete, view, audit, limits, Refusal } from './flow.js'
 import { review } from './review.js'
 
-const actions = new Map([
-  ['revoke', []],
-  ['decline', []],
-  ['accept', []],
-  ['grant', ['amount']],
-  ['probe-a', []],
-  ['new', ['job']],
-  ['reconcile', ['scenario']],
-  ['probe', []],
-  ['exposure', []],
-  ['review', ['mode']],
-])
+const actions = new Map(Object.entries({
+  revoke:[], decline:[], accept:[], grant:['amount'], 'probe-a':[], new:['job'],
+  reconcile:['scenario'], probe:[], exposure:[], review:['mode']
+}))
 const sessionPattern = /(?:^|;\s*)ge_session=([a-f0-9]{64})(?:;|$)/
 function json(value, status = 200, headers = {}) {
   return Response.json(value, {
@@ -41,24 +33,17 @@ async function body(request) {
     'ORIGIN',
     403,
   )
-  const reader = request.body?.getReader()
-  check(reader, 'BODY')
-  let input = '',
-    bytes = 0
-  const decode = new TextDecoder()
-  for (;;) {
-    const { done, value } = await reader.read()
-    if (done) break
-    bytes += value.length
-    if (bytes > 2048) {
-      await reader.cancel()
-      throw new Refusal('TOO_LARGE', 413)
-    }
-    input += decode.decode(value, { stream: true })
+  check(request.body, 'BODY')
+  let size = 0, input = ''
+  const decoder = new TextDecoder()
+  for await (const bytes of request.body) {
+    size += bytes.length
+    check(size <= 2048, 'TOO_LARGE', 413)
+    input += decoder.decode(bytes, {stream:true})
   }
   let parsed
   try {
-    parsed = JSON.parse(input + decode.decode())
+    parsed = JSON.parse(input + decoder.decode())
   } catch {
     throw new Refusal('JSON')
   }
@@ -138,19 +123,17 @@ async function run(req, store, proof) {
     check(await store.cas(key, version, JSON.stringify(s)), 'RETRY', 409)
     version++
   }
-  if (s.signing && s.signing.at + 30000 < Date.now()) {
-    // An interrupted signature might have escaped. Keep all holds and never retry it.
+  function interrupt() {
+    // A signature might have escaped. Keep the reservation; never resubmit.
     s.signing = null
     s.risk = true
+    s.events.push({n:s.events.length+1,at:new Date().toISOString(),event:'INTERRUPTED',actor:'owner',proofs:[]})
+    return 'INTERRUPTED'
+  }
+  if (s.signing && s.signing.at + 30000 < Date.now()) {
+    interrupt()
     s.revision++
     review(s, 'sync')
-    s.events.push({
-      n: s.events.length + 1,
-      at: new Date().toISOString(),
-      event: 'INTERRUPTED',
-      actor: 'owner',
-      proofs: [],
-    })
     await save()
   }
   const base = '/api/handoffs/' + s.id
@@ -182,17 +165,7 @@ async function run(req, store, proof) {
     try {
       result = await complete(s, args, proof)
     } catch {
-      // Never erase a reservation on an ambiguous signing failure.
-      s.risk = true
-      s.signing = null
-      s.events.push({
-        n: s.events.length + 1,
-        at: new Date().toISOString(),
-        event: 'INTERRUPTED',
-        actor: 'owner',
-        proofs: [],
-      })
-      result = 'INTERRUPTED'
+      result = interrupt()
     }
   }
   review(s, 'sync')
