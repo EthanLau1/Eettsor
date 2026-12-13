@@ -1,0 +1,26 @@
+{
+  "name": "gamma-exit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js",
+    "build": "node tools/build.js",
+    "test:sdk": "python -m unittest discover -s tests -p 'test_*.py' && python tests/interop.py"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.5.0",
+    "@scure/base": "2.5.1",
+    "@scure/sr25519": "2.5.0",
+    "lucide-react": "1.91.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

@@ -1,0 +1,16 @@
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.db*
+.env*
+.DS_Store
+dist/
+.openai/
+*.log
+coverage/
+*.pem
+*.key
+.cache/
+playwright-report/
