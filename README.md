@@ -1,5 +1,12 @@
 # Gamma Exit
 
+> **Can you really turn off an AI Agent?**<br>
+> **你真的能够关掉一个 AI Agent 吗？**
+
+智能越便宜，Agent 越强大，我们就越可能把更多权限交给它。未来真正稀缺的，是**人类对机器经济行为的最终控制权**。
+
+当你叫停一个 Agent，谁能证明它的经济权限已经失效？谁来接手，确保它此前在授权范围内作出的合法承诺得到履行？
+
 **AI Agent 权限撤销与经济责任交接基础设施 · Bittensor SN34 / Yugos**
 
 [打开演练](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/)
