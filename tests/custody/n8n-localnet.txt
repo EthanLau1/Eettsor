@@ -1,0 +1,16 @@
+Localnet 2503 502 True
+netuid,tempo,window 2 10 1
+feed_tao_usd_price True 2504-0002 Success
+MintGamma True 2505-0002 Success
+original spend 2506-0002
+move 99.5961903 2514-0002
+identical old call rejected The node rejected the extrinsic as a bad request (unclassified validity failure).
+gateway spend 2522-0002 finalized 2525 balance 99.4961903
+n8n 2.50.9
+direct network ENETUNREACH admin 404
+n8n ALLOW
+independent Bittensor SDK signature OK
+n8n REPLAY
+n8n DENY_REVOKED
+fresh order also denied
+old order reconciled once, new agent budget unchanged
