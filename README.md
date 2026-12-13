@@ -11,9 +11,6 @@
 > **Can you really turn off an AI Agent?**<br>
 > **你真的能够关掉一个 AI Agent 吗？**
 
-Team **Eettsor** · Member **Ethan**<br>
-团队 **Eettsor**　·　成员 **Ethan**
-
 **Infrastructure for revoking AI agent authority and handing over financial responsibilities · Bittensor SN34 / Yugos**<br>
 **AI Agent 权限撤销与经济责任交接基础设施 · Bittensor SN34 / Yugos**
 
