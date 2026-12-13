@@ -15,12 +15,12 @@ const slides = [
    "Future scenario"
   ],
   [
-   "三个人，能管好一万个 Agent 吗？",
-   "Could three people manage 10,000 agents?"
+   "Agent 退出后，谁来查最后一笔账？",
+   "When an agent leaves, who checks the final bill?"
   ],
   [
-   "先从一次退出开始。让系统接管旧单，让人只处理异常。",
-   "Start with one exit. Let the system take over open orders and ask people to handle exceptions."
+   "设想三个人管理一万个 Agent。先看一笔旧单，分清谁被指定、谁已接受、谁查得到原单。",
+   "Imagine three people managing 10,000 agents. Start with one order. Who was assigned, who accepted and who could look it up?"
   ],
   [
    [
@@ -43,8 +43,8 @@ const slides = [
    "Problem"
   ],
   [
-   "A 已失联，谁来核对最后两笔账？",
-   "A disappears. Who checks the last two bills?"
+   "总数对得上，能证明哪一笔扣了费吗？",
+   "Can the total tell us which order was charged?"
   ],
   [
    "两次请求都没有响应，账户合计扣了 1,200 微美元。只看总数，以下三种情况都可能成立。",
@@ -78,21 +78,21 @@ const slides = [
    "Stop new spending. Keep checking open orders."
   ],
   [
-   "先预留再签发。撤销 A 后，企业兜底，B 自动接手查账。B 想下新单，需要独立授权。",
-   "Reserve before signing. On revocation the organisation covers open orders until B automatically takes over checks. B needs a separate spending grant."
+   "沙盒撤销 A，指定 B 跟进。B 是否接受、能否查原单、外部密钥是否已撤，仍需分别核实。新消费要另行授权。",
+   "The sandbox revokes A and assigns B. Check acceptance, lookup rights and external revocation separately. New spending needs its own grant."
   ],
   [
    [
-    "授权 · 记录预算",
-    "Delegate · record limits"
+    "指定 · 已记录 B",
+    "Assigned to B"
    ],
    [
-    "撤权 · 停止新签发",
-    "Revoke · stop new signatures"
+    "接受 · 尚未确认",
+    "Acceptance unconfirmed"
    ],
    [
-    "接管 · 按原单核账",
-    "Take over · check original orders"
+    "查权 · 等待证据",
+    "Lookup rights unverified"
    ]
   ]
  ],
@@ -102,25 +102,25 @@ const slides = [
    "Live demo · simulation"
   ],
   [
-   "当 300 个 Agent 同时退出",
-   "When 300 agents exit together"
+   "如果 Gamma Exit 也离线了呢？",
+   "What if Gamma Exit goes offline too?"
   ],
   [
-   "运行十万单模拟。随机退出 30% 的身份，丢弃 10% 的响应。重试沿用原单号。撤权覆盖所有依赖分支，组织接手未结单。",
-   "Run 100,000 simulated orders. Randomly retire 30% of agents and drop 10% of replies. Reuse original IDs. Stop dependent grants and transfer open orders."
+   "导出快照和双语报告。关闭原站后，用同一检查时刻在本地复算。结果一致仍不能证明服务商已收款，第三方接管也待验证。",
+   "Export the snapshot and report. Replay locally at the same timestamp with the site offline. A match cannot prove payment or independent takeover."
   ],
   [
    [
-    "模拟身份 · 1,000",
-    "Simulated agents · 1,000"
+    "只读检查",
+    "Read-only check"
    ],
    [
-    "丢失响应 · 10,000",
-    "Lost replies · 10,000"
+    "保留原始快照",
+    "Keep the snapshot"
    ],
    [
-    "旧单 · 按证据复核",
-    "Recheck original orders"
+    "离线复算一致",
+    "Offline replay matched"
    ]
   ]
  ],
@@ -134,8 +134,8 @@ const slides = [
    "Why leave 700 orders open?"
   ],
   [
-   "独立复算确认 99,300 单。500 单无回执，200 单有争议。重启恢复全部订单。自建 SQLite 同样未发现错账，尚无人工降本证据。",
-   "Independent replay confirmed 99,300 orders. 500 had no receipt and 200 were disputed. All orders survived restart. SQL also showed no errors. Labour savings remain unproven."
+   "另一次十万单模拟中，独立复算确认 99,300 单。500 单无回执，200 单有争议。重启恢复全部订单。自建 SQLite 同样未发现错账，尚无人工降本证据。",
+   "In a separate simulation, independent replay confirmed 99,300 orders. 500 had no receipt and 200 were disputed. All orders survived restart. SQL also showed no errors. Labour savings remain unproven."
   ],
   [
    [
@@ -171,12 +171,12 @@ const slides = [
     "Reuse service identities"
    ],
    [
-    "补足 · 交接记录",
-    "Record handovers"
+    "已实现 · 离线检查",
+    "Available · offline checks"
    ],
    [
-    "待验证 · 真实回执",
-    "Next · real receipts"
+    "待验证 · 独立接管",
+    "Next · independent takeover"
    ]
   ]
  ]
@@ -199,14 +199,14 @@ function present(i) {
   const picker=languages.map(([k,v])=>'<a href="'+(k==='both'?location.pathname:'?lang='+k)+target+'" '+(mode===k?'aria-current="true"':'')+'>'+v+'</a>').join('')
   root.innerHTML=`<header><a class="brand" href="/">Γ <span>Gamma Exit</span></a><nav aria-label="语言 / Language">${picker}</nav></header>
   <article aria-live="polite">
-    <small>V16　/　BITTENSOR　/　SN34　 ·　${words(...label)}</small>
+    <small>V17.0　/　BITTENSOR　/　SN34　 ·　${words(...label)}</small>
     <h1>${pair(title)}</h1>
     <p>${pair(caption)}</p>
     <section>${list.map(([zh,en,n])=>'<b>'+pair([zh,en])+(n?'<strong>'+n+'</strong>':'')+'</b>').join('')}</section>
     <footer><div>${credit}　 ·　0${page+1} / 06</div>
     <nav>${button('prev',words('上一页','Previous'),!page)}${page<5?button('next',words('下一页','Next')):'<a href="/" class="open">'+words('进入演练','Try the demo')+' →</a>'}</nav></footer>
   </article>
-  <nav class="tools"><a href="/audit">${words('签名演练','Signature demo')}</a><a href="/workspace">${words('连接 n8n','Connect n8n')}</a><a href="/">${words('交接工作台','Handover workspace')} ↗</a></nav>`
+  <nav class="tools"><a href="/workspace?example=1${mode==='en'?'&lang=en':''}">${words("检查示例旧单","Inspect a sample order")}</a><a href="/audit">${words('签名演练','Signature demo')}</a><a href="/workspace">${words('连接 n8n','Connect n8n')}</a><a href="/">${words('交接工作台','Handover workspace')} ↗</a></nav>`
   window.scrollTo(0,0)
 }
 function role(key,label) {
@@ -274,9 +274,10 @@ function render() {
   const {revoked, handler, orders, charged, hold, available, frozen} = state
   const events = state.events.map(localEvent)
   const b = handler==='B', ready = frozen || orders[0].status==='settled', y = orders[1].status
-  root.innerHTML = brand()+`<main><small>V16　/　BITTENSOR　/　SN34　·　YUGOS　　${tr("模拟账户","Simulated account")}</small>
+  root.innerHTML = brand()+`<main><small>V17.0　/　BITTENSOR　/　SN34　·　YUGOS　　${tr("模拟账户","Simulated account")}</small>
     <div class="title"><h1>${tr("Agent 交接工作台","Agent handover")}</h1><nav>${button('export',tr("导出交接单","Export record"))}${button('reset',tr("重置","Reset"))}</nav></div>
     <p>${tr("两笔请求超时，账户共扣 1,200 微美元。模拟 A 退出，系统自动交接查账；也可手动逐步演练。全程不动用真实资金。","Two requests timed out. The account was charged 1,200 microdollars in total. Simulate A leaving for automatic handover and lookup, or step through manually. No real money is involved.")}</p>
+    <div class="sample-link"><span>${tr("B 已被指定，能查到原单吗？","B has been assigned. Can B look up the order?")}</span><a href="/workspace?example=1">${tr("检查示例旧单","Inspect a sample order")}</a></div>
     <section class="stats">${[[tr("已核费用","Confirmed charges"),charged],[tr("仍预留","Reserved"),hold],[frozen?tr("冻结余量","Frozen balance"):tr("账面余量","Ledger balance"),available],[tr("B 剩余额度","B’s remaining limit"),state.allowanceB]].map(([k,v])=>`<div><small>${k} · μUSD</small><h2>${fmt(v)}</h2></div>`).join('')}</section>
     <div class="grid"><aside><small>01　${tr("授权交接","Hand over access")}</small><h3>A ${revoked?tr("已撤权","has lost access"):tr("可签发","can sign")}　→　${handler==="企业"?tr("企业","Organisation"):handler}${tr(" 跟进"," responsible")}</h3>
     <div class="actions">${button('auto',tr("模拟 A 退出并自动交接","Simulate exit and auto-handover"),revoked)}${button('revoke',tr("撤销 A","Revoke A’s access"),revoked)}${button('probe',tr("测试 A 新消费","Test A’s spending"),!revoked)}${button('accept',tr("B 只读接手","Give B read-only access"),!revoked||b)}${button('grant',tr("单独授予 B 500","Grant B 500 separately"),!b||state.granted||frozen)}${button('buy',tr("B 消费 100","Spend 100 as B"),!b)}${button('decline',tr("交回企业","Return to organisation"),!b)}</div>

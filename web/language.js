@@ -6,7 +6,11 @@ export function languageButton(redraw) {
   if (!location.pathname.startsWith('/deck')) document.title = 'Gamma Exit · ' + (document.querySelector('h1')?.textContent || tr('Agent 权限交接','Agent handover'))
   document.querySelector('meta[name="description"]').content = tr('在 Bittensor SN34 演练 Agent 撤权、在途请求核对与责任交接。','Practise revoking agent access, checking outstanding requests and handing over responsibility on Bittensor SN34.')
   document.querySelectorAll('a[href^="/"]:not([download])').forEach(a=>{
-    if (['/','/deck','/workspace','/audit'].includes(a.pathname)) a.href = route(a.pathname)
+    if (!['/','/deck','/workspace','/audit'].includes(a.pathname)) return
+    const target=new URL(a.href)
+    if(en) target.searchParams.set('lang','en')
+    else target.searchParams.delete('lang')
+    a.href=target.href
   })
   const nav = document.querySelector('header nav')
   if (!nav) return

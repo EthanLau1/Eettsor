@@ -1,0 +1,44 @@
+{
+  "version": "history-v1",
+  "cases": [
+    {
+      "caseId": "demo",
+      "network": "sample",
+      "payer": "org1",
+      "netuid": 34,
+      "publisher": "sn34-demo",
+      "protocol": "chat_completions",
+      "orderDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "origin": "A",
+      "handler": "B",
+      "observations": [
+        {
+          "at": "2026-12-01T10:00:00Z",
+          "source": "customer",
+          "result": "accepted",
+          "actor": "B"
+        },
+        {
+          "at": "2026-12-01T10:01:00Z",
+          "source": "gateway",
+          "result": "observed",
+          "actor": "B",
+          "action": "lookup",
+          "grant": 1,
+          "until": "2026-12-02T00:00:00Z",
+          "requester": "B",
+          "signer": "gateway"
+        },
+        {
+          "at": "2026-12-01T10:02:00Z",
+          "source": "provider",
+          "result": "final",
+          "unit": "microUSD",
+          "amount": "1200",
+          "revision": 1,
+          "evidence": "sample-1"
+        }
+      ]
+    }
+  ]
+}

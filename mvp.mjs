@@ -26,9 +26,12 @@ createServer(async (req,res)=>{
   res.setHeader('Content-Security-Policy',"default-src 'self'; img-src data:; frame-ancestors 'none'; base-uri 'none'")
   if ('http://'+req.headers.host!==origin || (req.headers.origin && req.headers.origin!==origin)) return end(403)
   try {
-    const path = new URL(req.url,origin).pathname
+    const {pathname:path,searchParams} = new URL(req.url,origin)
     if (req.method==='GET' && ['/workspace','/audit'].includes(path)) {
-      res.setHeader('Location','https://gamma-exit-eettsor.right-coati-3274.chatgpt.site'+path)
+      const hosted=new URL(path,'https://gamma-exit-eettsor.right-coati-3274.chatgpt.site')
+      if(searchParams.get('lang')==='en') hosted.searchParams.set('lang','en')
+      if(path==='/workspace' && searchParams.get('example')==='1') hosted.searchParams.set('example','1')
+      res.setHeader('Location',hosted.href)
       return end(302)
     }
     if (req.method==='GET' && files.has(path)) {

@@ -1,5 +1,5 @@
 import {build} from 'esbuild'
-import {readFile, writeFile, mkdir, copyFile} from 'node:fs/promises'
+import {readFile, writeFile, mkdir, copyFile, cp} from 'node:fs/promises'
 
 const read = name => readFile('web/'+name,'utf8')
 const base = await read('stage.css')
@@ -13,6 +13,13 @@ for (const name of ['audit','workspace']) {
 }
 await mkdir('dist/web',{recursive:true})
 for (const [path,content] of Object.entries(files)) await writeFile('dist/web'+path,content)
+if (process.argv.includes('--offline')) {
+  const node={bundle:true,platform:'node',format:'esm',target:'node24',legalComments:'inline'}
+  await build({...node,entryPoints:['server.js'],outfile:'dist/offline/mvp.mjs',define:{'process.env.GE_ENGINE':'"edge"'}})
+  await build({...node,entryPoints:['tools/inspect-handover.mjs'],outfile:'dist/offline/inspect-handover.mjs'})
+  await cp('dist/web','dist/offline/dist/web',{recursive:true})
+  await copyFile('tests/fixtures/handover/history.json','dist/offline/history.json')
+}
 if (process.argv.includes('--worker')) {
   await build({entryPoints:['app/cloud.js'],outfile:'dist/server/index.js',format:'esm',bundle:true,
     minify:true,target:'es2022',legalComments:'inline',define:{WEB_FILES:JSON.stringify(files)}})

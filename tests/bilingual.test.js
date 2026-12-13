@@ -3,8 +3,31 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { build } from 'esbuild'
 import { runInNewContext } from 'node:vm'
+import { services } from '../app/services.js'
 
 const source = file => readFileSync(new URL('../web/'+file,import.meta.url),'utf8')
+test('V12 · 保留旧报告与双语状态 / preserve the captured bilingual inspection across refresh',async()=>{
+  const script=(await build({entryPoints:['web/inspection.js'],bundle:true,globalName:'ui',write:false,
+    target:'es2022'})).outputFiles[0].text
+  const context={location:new URL('https://example.test/workspace'),URL,TextEncoder,Uint8Array,TextDecoder,
+    fetch(){assert.fail('an inspection must not fetch')}}
+  runInNewContext(script,context)
+  const data={agents:[{id:'B',name:'Private display name'}],orders:[
+    {...services[0],order:'example',origin:'A',handler:'B',status:'pending',units:1,at:1}
+  ]}
+  const at='2026-12-01T12:00:00Z'
+  const saved=context.ui.capture(data,at,{order:'example'},at)
+  const before=JSON.stringify(saved.report)
+  assert.equal(saved.changed(structuredClone(data)),false)
+  const {readable}=saved.report.items[0]
+  assert.match(readable.zh,/请指定人确认接手/)
+  assert.match(readable['en-GB'],/Ask the handler to confirm acceptance/)
+  data.orders[0].handler='owner'
+  assert.equal(saved.changed(data),true)
+  assert.equal(JSON.stringify(saved.report),before)
+  assert.doesNotMatch(before,/Private display name/)
+  assert.notEqual(context.ui.capture(data,at,{order:'example'},at).report.snapshotId,saved.report.snapshotId)
+})
 test('all three MVP entry points include the shared British English switch',()=>{
   for(const file of ['workspace.js','audit.js','stage.js']){
     assert.match(source(file),/languageButton\(/,file)

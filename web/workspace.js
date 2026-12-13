@@ -1,4 +1,5 @@
 import { services } from "../app/services.js"
+import { inspectionPanel } from './inspection.js'
 import {tr,languageButton,route} from './language.js'
 if (location.hash === '#demo') location.replace(route('/audit'))
 const by = id => document.getElementById(id)
@@ -10,16 +11,16 @@ const labels = {
   get WAIT(){return tr("待重查","Retry scheduled")},get EXPIRED(){return tr("已过期","Expired")},get conflict(){return tr("争议","Disputed")},get DENY_FROZEN(){return tr("已冻结","Frozen")},
   get SERVICE_REQUIRED(){return tr("该单号已有不同范围的记录，请核对子网或更换新单号","Check the subnet or use a new ID for a new order")},
   get CREATE(){return tr("已授权","Authorised")}, get REVOKE(){return tr("已撤权","Revoked")}, get ALLOW(){return tr("已预留","Reserved")}, get DENY_REVOKED(){return tr("撤权拦截","Blocked after revocation")}, get DENY_LIMIT(){return tr("额度或订单数超限","Credit or order limit exceeded")},
-  get DENY_DUPLICATE(){return tr("订单冲突","Order conflict")}, get REPLAY(){return tr("重复请求，未新增预留","Repeat request, no further credits reserved")}, get transfer(){return tr("已交接","Handed over")}, get released(){return tr("已释放","Released")}, get settled(){return tr("已结算","Settled")},
+  get DENY_DUPLICATE(){return tr("订单冲突","Order conflict")}, get REPLAY(){return tr("重复请求，未新增预留","Repeat request, no further credits reserved")}, get transfer(){return tr("已指定处理人","Handler assigned")}, get released(){return tr("已释放","Released")}, get settled(){return tr("已结算","Settled")},
   get NAME_TAKEN(){return tr("名称已存在，请换一个名称","Name already in use. Choose another.")}, get RETRY(){return tr("状态有变，请刷新重试","Records changed. Refresh and try again.")}, get INVALID_AGENT(){return tr("请检查名称、额度，以及有效期","Check the name and limit. Check the lifetime.")},
   get receipt(){return tr("已生成模拟回执","Simulated receipt created")}, get SESSION_EXPIRED(){return tr("会话过期，请刷新页面","Session expired. Refresh the page.")}, get pending(){return tr("待核对","Pending review")}, get INVALID_ORDER(){return tr("请检查单号与积分","Check the order ID and credits")}
 }
 const units = '<input name="units" type="number" min="1" max="1000000" required'
 const screen = () => `<header><a href="/" class="brand">Γ <span>Gamma Exit</span></a>
   <nav><a href="/">${tr("双单交接","Two orders")}</a><a href="/audit">${tr("签名演练","Signature demo")}</a><a href="/deck">${tr("查看演示","View demo")}</a></nav></header>
-  <main id="workspace"><small>BITTENSOR　/　SN34 · SN64 · SN51　·　${tr("测试工作区","Test workspace")}</small>
+  <main id="workspace"><small>V17.0　/　BITTENSOR　/　SN34 · SN64 · SN51　·　${tr("测试工作区","Test workspace")}</small>
   <div class="title"><h1>${tr("Agent 权限管理","Agent permissions")}</h1><button id="clock">${tr('记录人工时间','Time manual work')} · 0.0 s</button><button id="export">${tr("导出完整记录","Export all records")}</button><button id="refresh">${tr("刷新记录","Refresh records")}</button></div>
-  <p>${tr("仅用测试积分，当前浏览器保留 24 小时。不连接钱包或真实服务。撤权后未结订单由企业接管。","Test credits only. This session lasts 24 hours in this browser. No wallet or live service is connected. The organisation takes over outstanding orders when access is revoked.")}</p>
+  <p>${tr("仅用测试积分，当前浏览器保留 24 小时。不连接钱包或真实服务。撤权后由有效的指定人或企业跟进，指定不代表已接受。","Test credits only. This session lasts 24 hours in this browser. No wallet or live service is connected. After revocation, outstanding orders pass to an eligible successor or the organisation. Acceptance is separate.")}</p>
   <form id="budget"><label>${tr("组织共享预算 · 首次授权前设置","Shared budget · set before the first grant")}${units} value="1000000"></label><button>${tr('设置预算','Set budget')}</button></form>
   <section class="stats" id="stats"></section><output id="notice" role="status"></output>
   <section><aside><small>01　${tr("权限","Permissions")}</small><h3>${tr("我的 Agent","My agents")}</h3><div id="agents"></div>
@@ -31,7 +32,7 @@ const screen = () => `<header><a href="/" class="brand">Γ <span>Gamma Exit</spa
   <label>${tr("积分上限","Credit limit")}${units} value="100"></label><label>${tr("期限（秒）","Lifetime (s)")}<input name="lifetime" type="number" min="1" max="86400" value="86400" required></label>
   <label>${tr("回执模式","Receipts")}<select name="mode"><option value="auto">${tr("自动模拟核账","Automatic simulation")}</option><option value="manual">${tr("手动演练","Manual exercise")}</option></select></label><button id="authorize">${tr("添加并授权","Add and authorise")}</button></form>
   <p>${tr("仅展示一次沙盒密钥。请保存至 n8n 凭据，切勿输入钱包密钥。","The sandbox key is shown only once. Save it in your n8n credentials. Never enter a wallet key.")}</p></aside>
-  <aside><small>02　${tr("核账","Reconciliation")}</small><h3>${tr("订单与交接","Orders and handovers")}</h3><div id="orders"></div></aside></section>
+  <aside><small>02　${tr("核账","Reconciliation")}</small><h3>${tr("订单与交接","Orders and handovers")}</h3><div id="inspection" hidden tabindex="-1"></div><div id="orders"></div></aside></section>
   <aside id="setup" hidden><h3 id="agentName"></h3>
   <p>${tr("在 n8n 的 AI Agent 中添加 HTTP Request 工具，方法选 POST。认证选 Generic Credential Type → Header Auth。","Add an HTTP Request tool to your n8n AI Agent. Set the method to POST and authentication to Generic Credential Type → Header Auth.")}</p>
   <div id="fields"></div><pre id="batchKeys" hidden></pre><p>${tr("开启 Send Body，选择 JSON → Using JSON。新订单换单号，重试沿用原值。","Enable Send Body and select JSON → Using JSON. Use a new order ID for each order and reuse it for retries.")}</p>
@@ -44,6 +45,7 @@ const screen = () => `<header><a href="/" class="brand">Γ <span>Gamma Exit</spa
   <footer>Gamma Exit　/　Eettsor · Ethan</footer></main>`
 
 by('root').innerHTML = screen()
+const inspection=inspectionPanel(by('inspection'),add)
 // Track only the static template nodes. Never replace inputs or one-time credentials.
 const staticNodes = element => {
   const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT)
@@ -60,6 +62,7 @@ function translate(){
   create.elements.agent.placeholder=template.content.querySelector('[name=agent]').placeholder
   timerText()
   if(snapshot) render(snapshot)
+  inspection.paint()
   if(!setup.hidden){
     by('agentName').textContent=tr('接入 ','Connect ')+connectedName
     if(!test.hidden)by('fields').querySelectorAll('label')[2].firstChild.data=tr('请求体','Request body')
@@ -146,6 +149,7 @@ function render({agents, orders, events, remaining, budget, successor}) {
     if(o.at)add(row,'small',new Date(o.at).toLocaleString(tr('zh-CN','en-GB')))
     if(o.history?.length)add(row,'small',tr('交接路径 · ','Transfer history · ')+[name(o.origin),...o.history.map(h=>name(h.handler))].join(' → '))
     if(o.nextCheck&&o.status==='pending')add(row,'small',tr('下次核对 · ','Next check · ')+new Date(o.nextCheck).toLocaleTimeString(tr('zh-CN','en-GB')))
+    add(row,'button',tr('检查交接','Inspect handover')).onclick=()=>inspection.open(target)
     if (o.status !== 'pending') return
     if (agent==='owner'&&active.length) {
       const pick=add(row,'select')
@@ -217,6 +221,7 @@ async function run(body,key) {
     const data = await request(body,key)
     const {secret,issued,...safe}=data
     snapshot=key ? await request() : safe
+    inspection.update(snapshot,new Date().toISOString())
     if(body?.action==='retire')selected.clear()
     render(snapshot)
     if (data.secret) { create.elements.agent.value=''; configure(data.agents.at(-1),data.secret) }
@@ -243,8 +248,28 @@ create.onsubmit = e => {
   const f=create.elements
   if (setup.hidden) run({action:f.count.valueAsNumber>1?'batch':'create',count:f.count.valueAsNumber,parent:f.parent.value,role:f.role.value,scope:Number(f.scope.value)||null,name:create.elements.agent.value,units:create.elements.units.valueAsNumber,lifetime:create.elements.lifetime.valueAsNumber,automatic:create.elements.mode.value==="auto"})
 }
-languageButton(translate)
-run()
+// The standalone example never opens or advances a workspace session.
+function showExample() {
+  by('root').innerHTML='<header><a class="brand" href="/">Γ <span>Gamma Exit</span></a><nav><a href="/deck"></a><a href="/workspace"></a></nav></header><main id="workspace" class="sample-page"><small>V17.0　/　SN34 · YUGOS</small><h1></h1><p></p><div id="inspection"></div></main>'
+  const panel=inspectionPanel(by('inspection'),add,true)
+  const at=Date.parse('2026-12-01T10:00:00Z')
+  const order='sample-01'
+  panel.update({
+    agents:[{id:'A',name:'Agent A',revoked:true},{id:'B',name:'Agent B',role:'review'}],
+    orders:[{...services.find(s=>s.netuid===34),order,at,origin:'A',handler:'B',units:5,status:'pending',
+      history:[{previous:'A',handler:'B',at:at+60000}]}]
+  },new Date().toISOString())
+  panel.open({order,netuid:34})
+  function redraw() {
+    document.querySelector('header nav a:first-child').textContent=tr('演示文稿','Demo deck')
+    document.querySelector('header nav a:nth-child(2)').textContent=tr('打开工作区','Open workspace')
+    document.querySelector('h1').textContent=tr('B 接手了吗？','Has B accepted the order?')
+    document.querySelector('main > p').textContent=tr('独立模拟样本。A 的本地权限已撤，B 已被指定。检查只读取下方示例，不访问你的工作区。','Standalone simulation. A lost local access and B was assigned. This check reads only the sample and leaves your workspace untouched.')
+    panel.paint()
+    languageButton(redraw)
+  }
+  redraw()
+}
 
 by('export').onclick=()=>{
   if(!snapshot)return
@@ -264,3 +289,5 @@ by('budget').onsubmit=e=>{e.preventDefault();run({action:'budget',units:e.target
 by('retire').onclick=()=>{
   if(selected.size&&confirm(tr('确认撤销所选授权及所有依赖分支？','Revoke the selected grants and all dependent branches?')))run({action:'retire',ids:[...selected]})
 }
+if (new URL(location.href).searchParams.get('example')==='1') showExample()
+else { languageButton(translate); run() }

@@ -13,6 +13,8 @@ function render(hash,search='') {
 test('the public deck shows all six slides in Chinese and British English without a language parameter',()=>{
   for(let i=1;i<=6;i++){
     const html=render('#'+i)
+    assert.match(html,/V17\.0/)
+    assert.match(html,/workspace\?example=1/)
     assert.match(html,new RegExp('0'+i+' / 06'))
     for(const block of ['h1','p','b']){
       const parts=html.match(new RegExp('<'+block+'>.*?</'+block+'>','g'))||[]
@@ -27,6 +29,9 @@ test('the public deck shows all six slides in Chinese and British English withou
     assert.match(html,/Eettsor.*Ethan/)
   }
   assert.equal(render(''),render('#1'))
+  assert.match(render('#3'),/接受 · 尚未确认/)
+  assert.match(render('#4'),/Offline replay matched/)
+  assert.match(render('#4','?lang=en'),/example=1&lang=en/)
 })
 test('single-language views keep the selected slide and link back to the paired view',()=>{
   for(const lang of ['zh','en']){

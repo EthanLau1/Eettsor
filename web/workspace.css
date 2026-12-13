@@ -15,3 +15,12 @@
 #workspace input[type=checkbox]{width:auto;accent-color:#000}
 #batchKeys{white-space:pre-wrap;max-height:280px;overflow:auto;user-select:all}
 #workspace label:has(select){min-width:140px}
+#inspection{margin:16px 0;padding:16px;border:1px solid var(--ink);border-radius:8px;scroll-margin:16px}
+#inspection small{display:block;font-size:12px;letter-spacing:0}
+#inspection nav{margin-bottom:12px}
+#inspection strong,#inspection .stale:not([hidden]){display:block;background:var(--ink);color:#fff;padding:10px;border-radius:5px;margin:10px 0}
+#inspection dl{display:grid;grid-template-columns:2fr 3fr;font-size:14px;margin:12px 0}
+#inspection dt,#inspection dd{margin:0;border-bottom:1px solid var(--edge);padding:5px 0}
+#inspection dt{color:var(--sub);padding-right:8px}
+#inspection dd{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:480px){#inspection dd:last-child{font-size:13px}}

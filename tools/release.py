@@ -57,6 +57,36 @@ def run(browser,base,full):
                 page.click('#lang')
                 assert page.locator('main > .stats h2').last.text_content()=='300'
                 page.screenshot(path=str(out/('desk-'+str(width)+'.png')),full_page=True)
+                if full:
+                    page.click('#lang')
+                    link=page.locator('.sample-link a')
+                    assert 'example=1' in link.get_attribute('href') and 'lang=en' in link.get_attribute('href')
+                    calls=[]
+                    def record_api(request):
+                        if '/api/' in request.url: calls.append(request.url)
+                    page.on('request',record_api)
+                    link.click()
+                    page.locator('#inspection').filter(has_text='Ask the handler').wait_for()
+                    validate(page)
+                    with page.expect_download() as first:
+                        page.get_by_text('Export sample snapshot',exact=True).click()
+                    with page.expect_download() as second:
+                        page.get_by_text('Export bilingual report',exact=True).click()
+                    page.click('#lang')
+                    page.locator('#inspection').filter(has_text='请指定人确认接手').wait_for()
+                    validate(page)
+                    with page.expect_download() as third:
+                        page.get_by_text('导出双语报告',exact=True).click()
+                    assert third.value.path().read_bytes()==second.value.path().read_bytes()
+                    import json
+                    report=json.loads(second.value.path().read_text())
+                    assert report['items'][0]['acceptance']=='unknown'
+                    replay=subprocess.run(['node','tools/inspect-handover.mjs','--file',str(first.value.path()),
+                        '--at',report['at'],'--source','workspace-v16'],capture_output=True,check=True)
+                    assert json.loads(replay.stdout)==report
+                    assert not calls,calls
+                    page.remove_listener('request',record_api)
+                    page.screenshot(path=str(out/f'sample-{width}.png'),full_page=True)
             if path=='/audit':
                 for action in ['revoke','accept','case:normal']:
                     page.locator('[data-act="'+action+'"]').click()
@@ -101,8 +131,9 @@ def run(browser,base,full):
             for lang in ['zh-CN','en-GB']:
                 assert page.locator('article span[lang="'+lang+'"]').count()==5
             articles.append(page.locator('article').evaluate('(a)=>a.outerHTML'))
-            if full and i in (1,4,5): page.screenshot(path=str(out/f'deck-{width}-{i}.png'),full_page=True)
+            if full: page.screenshot(path=str(out/f'deck-{width}-{i}.png'),full_page=True)
         if full and width==1440:
+            page.evaluate("document.title='Gamma Exit V17.0 · 交接检查 / Handover inspection'")
             page.locator('#root').evaluate('(el,html)=>el.innerHTML=html',''.join(articles))
             page.emulate_media(media='print')
             assert page.evaluate('[...document.querySelectorAll("article")].every(a=>a.scrollHeight<=a.clientHeight+1)')

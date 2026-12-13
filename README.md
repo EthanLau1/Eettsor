@@ -6,7 +6,7 @@
 > **授权必须可以收回。**<br>
 > **已经形成的责任必须延续。**
 
-# Gamma Exit · V16
+# Gamma Exit · V17.0
 
 **Gamma Exit is building economic continuity infrastructure for autonomous agents on Bittensor.**<br>
 **Gamma Exit 致力于为 Bittensor 上的自主 Agent 构建经济责任连续性基础设施。**
@@ -25,7 +25,37 @@ A 发出了两笔请求，两次响应都丢了。账户共扣了 1,200 微美�
 
 [Download all six slides · 下载六页路演 PDF](Gamma-Exit-Deck.pdf)
 
-## V16 · Three exercises / 三项演练
+## V17.0 · Inspect a handover / 检查交接
+
+[检查示例旧单 · Inspect a sample order](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/workspace?example=1)
+
+A 的本地权限已撤，B 已被指定。打开示例即可检查 B 是否接受、能否查原单、费用是否确定、外部权限是否已撤。当前样本缺少接受记录，下一步是请 B 确认接手。可分别导出示例快照和双语报告，关站后使用下方命令复算。
+
+A has lost local access and B has been assigned. Open the example to check acceptance, lookup rights, billing and external revocation. There is no acceptance record, so ask B to confirm. Export both the sample snapshot and the bilingual report. Replay the snapshot offline using the instructions below.
+
+在 [工作区](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/workspace) 的任一订单旁选择「检查交接」。检查读取已载入的快照，分别显示指定、接受、原单查询、计费、外部撤权，以及核对建议。原轮询照常运行。出现「已有更新」时，旧报告仍可导出，选择「重新检查」才生成新结果。原「导出完整记录」仍生成 `workspace.json`。双单演练与工作区各用独立的模拟记录。
+
+In the [workspace](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/workspace), choose **Inspect handover** beside an order. The panel uses the loaded snapshot and separates assignment, acceptance, lookup, billing and external revocation. Polling continues. If records change, the captured bilingual report remains available until you inspect again. **Export all records** still produces `workspace.json`. The two-order exercise and the workspace use separate simulated records.
+
+安装项目依赖后，以下命令可在断开原站时复算。首条使用随附的合成历史案例，第二条示意如何使用原工作区导出。将检查时刻、单号和子网换成报告的 UTC 时间及对应原单。留空筛选条件会列出全部候选。请把输出另存到新文件。
+
+With dependencies installed, replay offline using the synthetic fixture or your own workspace export. For the second example use the report's exact UTC time and the original order and subnet. Omit filters to include every candidate. Save output separately from the input.
+
+```sh
+node tools/inspect-handover.mjs --source history-v1 --file tests/fixtures/handover/history.json --at 2026-12-01T12:00:00Z
+node tools/inspect-handover.mjs --source workspace-v16 --file sample-workspace.json --at 2026-12-13T12:00:00Z --order sample-01 --netuid 34
+node --test tests/handover-inspection.test.js tests/bilingual.test.js
+```
+
+- 参数 / Options — `--source`, `--file`, `--at` 必填 / required. `--order` 为原单号或历史案例号 / original order or case ID. `--netuid`, `--publisher` 可选 / optional subnet and publisher filters. JSON v1 → stdout. 双语摘要与安全错误 / bilingual summary and sanitised errors → stderr. 失败退出码 / failure exit code 1.
+- 输入 / Input — `workspace-v16` 只读原沙盒导出，积分不计入金额。双单用 `tests/verify-export.mjs`，签名演练用 `/audit`。 / V16 snapshots are simulated. Credits never enter financial totals. Use the existing checker for the two-order export and the audit page for signature exercises.
+- 历史 / History — 仅接受独立、获准脱敏的 [history-v1 格式](tests/fixtures/handover/history.json)。每项必含 `caseId`、`network`、`payer`、`netuid`、`publisher`、`protocol`、64 位小写十六进制 `orderDigest` 和非空 `observations`。可选 `origin`、`handler`。 / Supply only separate authorised, redacted cases. Include all listed fields and a 64-character lower-case hexadecimal order digest. Origin and handler are optional. Opaque IDs use 1–160 ASCII letters, digits or `_.:-`.
+- 观察 / Observations — 每条含 `at`（UTC Z）、`source`、`result`。接受 / acceptance `accepted|declined` requires `actor`. 查询 / lookup `observed|denied|revoked` requires `actor`, `action=lookup` and an ordered integer `grant` for comparison. 可选 / optional `scope` (netuid), `until`, `requester`, `signer`, `evidence`. 外部撤权 / remote access `observed_revoked|residual`. 原单 / order `no_match|timeout|pending|final|disputed`. 终账仅按同源同单位整数修订比较，金额为非负最小单位整数字符串。 / A final amount requires comparable integer `revision`, `unit` and a non-negative minor-unit integer string `amount`. Missing amounts stay unknown.
+- 边界 / Limits — 预先脱敏，勿传密钥、请求体、个人资料。摘要和别名用于对照，不能证明来源、当前权限或服务商已结清。工作区订单引用仅在该快照内解释，汇总风险可重叠。 / Redact before use. Never include secrets, request bodies or personal data. Digests and aliases support comparison only. They do not authenticate sources, current rights or settlement. Interpret workspace references within one snapshot. Risk counts overlap.
+
+V01–V11 覆盖只读复算、证据顺序和隔离。V12 需另在 390、1440 宽的浏览器切换语言，验证检查无新增请求、刷新保留旧报告、重新检查反映新数据。 / V01–V11 cover replay, ordering and isolation. For V12 also switch languages at 390 and 1440 px, verify zero inspection requests and check that refresh preserves the old report until reinspection.
+
+## Three simulation exercises / 三项模拟演练
 
 **One Human. Thousands of Agents.** We want routine handovers to run automatically so people can focus on exceptions. The simulation tests software behaviour. The time a real administrator would spend remains unknown.
 
@@ -109,8 +139,8 @@ A gateway, the same original keys, a durable queue and a good reconciliation scr
 
 ## Reproduce · 本地运行
 
-**Zero-install MVP · 免安装演练**　Use Node.js 24+ and run `node mvp.mjs`. Open the address printed in the terminal. Two-order and group handovers, scale replay, policy trials, export and slides work offline. Optional n8n and signature labs open the hosted site.<br>
-有 Node.js 24 即可运行 `node mvp.mjs`，在浏览器打开终端显示的地址，无需 npm 安装。双单与集群交接、规模实验、激励、导出、路演均可离线运行。n8n 与验签入口跳转到在线版。完整本地版本使用以下命令。
+**Zero-install MVP · 免安装演练**　Use Node.js 24+ and run `node mvp.mjs`. Open the address printed in the terminal. Two-order and group handovers, scale replay, policy trials, export and slides work offline. The sample check, workspace and signature lab open the hosted site in this minimal edition.<br>
+有 Node.js 24 即可运行 `node mvp.mjs`，在浏览器打开终端显示的地址，无需 npm 安装。双单与集群交接、规模实验、激励、导出、路演均可离线运行。示例检查、工作区与验签入口跳转到在线版。完整本地版本使用以下命令。
 
 ```sh
 npm ci
@@ -118,6 +148,10 @@ npm run build
 npm test
 GE_ENGINE=edge npm start
 ```
+
+**Full offline edition · 完整离线版**　After installing dependencies, run `node tools/build.js --offline` and copy `dist/offline/` to a machine with Node 24+. Run `node mvp.mjs` there for all demos, including sample inspection. Run `node inspect-handover.mjs` with the flags above to replay a snapshot. No connection to the original site is needed.
+
+安装依赖后运行 `node tools/build.js --offline`，复制 `dist/offline/` 至装有 Node 24+ 的机器。在该目录运行 `node mvp.mjs` 可离线使用所有演练和检查功能。将上方复算命令的脚本路径替换为 `inspect-handover.mjs` 即可使用打包的检查器。
 
 **Check the two-order MVP export · 复算双单工作台导出的交接单**
 
@@ -211,6 +245,6 @@ Run `node --test tests/bilingual.test.js tests/deck.test.js` before publishing. 
 
 ## 本地验证与路线 · Local verification and roadmap
 
-`npm test` 包含重启、101 单、顺序与退款回归。工作区导出含完整历史，不含密钥。本地 SQLite 在工作区访问到期后保留脱敏历史。托管适配器仅随请求推进，关闭页面后不会持续后台轮询。下一阶段 V17 验证真实服务。欢迎提交脱敏失败样本和复现命令。
+`npm test` 包含重启、101 单、顺序与退款回归。工作区导出含完整历史，不含密钥。本地 SQLite 在工作区访问到期后保留脱敏历史。托管适配器仅随请求推进，关闭页面后不会持续后台轮询。V17.0 的真实案例、专职 Agent 和独立替代实现均待验证。
 
-`npm test` covers restarts, 101 orders, receipt order and refunds. Workspace exports include full history without keys. Local SQLite keeps a key-free archive after workspace access expires. The hosted adapter advances on requests only. Closing the page stops browser polling. V17 will test a live service. Contributions of redacted failures with reproduction steps are welcome.
+`npm test` covers restarts, 101 orders, receipt order and refunds. Workspace exports include full history without keys. Local SQLite keeps a key-free archive after workspace access expires. The hosted adapter advances on requests only. Closing the page stops browser polling. Field evidence, a specialist agent and independent replacement remain unverified.
