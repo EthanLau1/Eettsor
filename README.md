@@ -153,6 +153,33 @@ The separate n8n experiment used Subtensor localnet subnet 2 and a mock provider
 
 独立 n8n 联测使用 Subtensor 本地链子网 2 和模拟服务商。在线演示没有真实 SN34 结算。网关只能控制经它发起的新授权，不能追回已签请求或让其他私钥副本失效。内部责任交接不会自动改变对外付款义务。
 
+## From Bittensor to the Agent Economy
+## 从 Bittensor 到智能体经济
+
+**Built for Bittensor. Designed for the agent economy.**
+
+**为 Bittensor 而构建，为智能体经济而设计。**
+
+As Bittensor evolves into an open marketplace for intelligence, autonomous agents may become both consumers and providers of economic services.
+
+随着 Bittensor 向开放的智能市场演进，自主智能体可能同时成为经济服务的消费者与提供者。
+
+The lifetime of an agent may be measured in seconds. The economic obligations it creates may last far longer.
+
+一个智能体的生命周期可能只有几秒钟，而它所产生的经济责任可能持续得更久。
+
+Gamma Exit starts with Bittensor’s Gamma and subnet services. Its core principles — revocable authority, persistent obligations and verifiable handover — could extend to AI service platforms, cloud infrastructure, enterprise agent systems and other Web3 payment networks.
+
+Gamma Exit 从 Bittensor 的 Gamma 与子网服务出发。其核心原则——授权可撤销、责任可延续、交接可验证——未来有潜力延伸至 AI 服务平台、云计算基础设施、企业智能体系统及其他 Web3 支付网络。
+
+**Our ambition is to help Bittensor pioneer an open standard for economic continuity in the agent economy.**
+
+**我们的愿景是推动 Bittensor 率先探索智能体经济中经济责任连续性的开放标准。**
+
+*Cross-platform applicability and independent adoption remain to be validated.*
+
+*跨平台适用性及独立第三方采用仍有待验证。*
+
 ---
 
 > **Agents can disappear.**<br>
