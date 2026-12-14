@@ -32,11 +32,12 @@ export function delegate(b,spec,now) {
        a.scope!=null&&scope!==a.scope)) throw new Refusal('INVALID_GRANT')
   const agent={id,name,parent:parent||null,limit,left:limit,until,scope,role,automatic,
     grantedAt:now,version:++b.s.sequence,revoked:false}
+  if(spec.approval===true || ancestors.some(a=>a.approval)) agent.approval=true
   b.people.set(id,agent)
   b.s.agents.push(agent)
   return agent
 }
-export function authorize(b,id,service,order,units,at) {
+export function authorize(b,id,service,order,units,at,approved=false) {
   if(!b.people.has(id)) return 'DENY_REVOKED'
   const path=chain(b,id)
   if(path.some(a=>!active(a,at)))return 'DENY_REVOKED'
@@ -46,6 +47,7 @@ export function authorize(b,id,service,order,units,at) {
   if(old)return old.origin===id&&old.units===units?'REPLAY':'DENY_DUPLICATE'
   if(b.s.frozen)return 'DENY_FROZEN'
   if(!Number.isSafeInteger(units)||units<=0||b.s.remaining<units||path.some(a=>a.left<units))return 'DENY_LIMIT'
+  if(path.some(a=>a.approval) && !approved) return 'REVIEW_REQUIRED'
   const o={...service,order,units,at,origin:id,handler:id,status:'pending',sequence:++b.s.sequence,
     grants:path.map(a=>[a.id,a.version??0])}
   if(path[0].automatic)Object.assign(o,{readyAt:at+2500,nextCheck:at+1000})
@@ -71,6 +73,10 @@ export function stop(b,ids,now,reason='revoked',successor) {
     if(reason==='paused')a.paused=true
     else a.revoked=true
     Object.assign(a,{stoppedAt:now,stopVersion:version,reason,remote:'unverified'})
+  }
+  for (const r of b.s.requests??[]) {
+    if (r.status==='waiting' && affected.has(r.origin))
+      Object.assign(r,{status:'cancelled',decidedAt:now,reason})
   }
   takeover(b.s,affected,next&&active(next,now)&&!affected.has(next.id)?next:company,now,reason)
   return targets

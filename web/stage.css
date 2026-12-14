@@ -6,8 +6,7 @@ header,footer,nav,.title,.actions{display:flex;align-items:center;justify-conten
 header{height:82px;border-bottom:1px solid var(--edge);margin-bottom:36px}
 nav{gap:18px}
 a{color:inherit;text-decoration:none;font-size:14px}
-.brand{color:var(--ink);font:italic 900 34px Arial;display:flex;align-items:center;gap:10px}
-.brand span{font:700 19px Arial;color:#111;letter-spacing:-.6px}
+.project-name{font-size:18px;font-weight:600}
 a:hover,nav a:last-child,small{color:var(--ink)}
 h1,h2,h3,p{margin:0}
 h1{font-size:clamp(28px,4vw,48px);line-height:1.24;letter-spacing:-.04em}
@@ -52,7 +51,7 @@ article b{font-size:clamp(16px,1.55vw,24px);font-weight:500;color:var(--ink);bor
   .stats{grid-template-columns:1fr 1fr;padding:14px 0;margin:18px 0}
   aside{padding:16px}
   header{height:auto;padding:19px 0;margin-bottom:22px}
-  nav{gap:9px}a,button,select{font-size:13px}.brand span{font-size:16px}
+  nav{gap:9px}a,button,select{font-size:13px}.project-name{font-size:16px}
   article b{padding-top:8px}article section{margin:28px 0 5px}
   article{min-height:auto}article h1{font-size:clamp(29px,6vw,44px)}
 }
@@ -95,8 +94,7 @@ article b{font-size:clamp(16px,1.55vw,24px);font-weight:500;color:var(--ink);bor
 }
 @media(max-width:540px){
  .presentation footer nav{width:100%}
- .presentation header .brand{font-size:25px;gap:4px}
- .presentation header .brand span{font-size:15px}
+ .presentation header .project-name{font-size:15px}
  .presentation header nav a{padding:7px 5px}
 }
 @media print{
@@ -138,3 +136,48 @@ button:disabled{color:#505050;background:#f5f5f5;opacity:1;border-color:#ddd}
 #scale,#cluster{margin-bottom:1.25rem;overflow-wrap:anywhere}
 
 #scaleResult .stats{margin:16px 0;padding:14px 0}
+
+.presentation .path{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.presentation .path div{display:flex;align-items:center;gap:10px;font-size:15px;color:#515151}
+.presentation .path i{height:1px;background:#ccc;flex:1}
+.presentation .path em{display:grid;place-items:center;width:33px;height:33px;border:1px solid #ccc;border-radius:50%;font-size:16px;line-height:1;font-style:normal}
+.presentation .path [aria-current]{font-weight:650;color:#111}
+.presentation .path [aria-current] em{background:#161616;color:white;border-color:#161616}
+.presentation .jump{font-weight:600}
+.presentation .jump:hover{text-decoration:underline}
+#root.presentation{max-width:1260px;padding:0 clamp(22px,4vw,60px)}
+.presentation article{gap:clamp(13px,2.2vh,26px)}
+.presentation header{border-bottom:1px solid #d9d9d9;min-height:66px}
+@media(max-width:800px){
+ .presentation .path{gap:5px;align-items:flex-start}
+ .presentation .path div{font-size:12px;flex:1 1 0;flex-direction:column;gap:5px;text-align:center;text-wrap:balance}
+ .presentation .path i{margin-top:14px;flex:.25}
+ .presentation .path em{width:28px;height:28px}
+ .presentation .jump{font-size:13px;flex:1 0 100%;text-align:center}
+ .presentation .open{max-width:62%}
+ .presentation article{gap:14px}
+}
+@media print{
+ .presentation .path{display:flex}
+ .presentation .path div{font-size:14px}
+ .presentation article{gap:19px}
+ .presentation article strong{font-size:26px}
+ .presentation article b{font-size:18px}
+}
+
+.presentation .path span{white-space:nowrap}
+@media(min-width:801px){
+ .presentation .path span+span:before{content:'·  '}
+}
+@media(max-width:960px){
+ .presentation .path div{font-size:12px;gap:6px}
+}
+@media(max-width:800px){
+ .presentation .path div{gap:1px}
+ .presentation .path em{margin-bottom:4px}
+ .presentation .path div span+span{font-size:11px;font-weight:450}
+}
+@media(max-width:360px){
+ .presentation .path i{display:none}
+ .presentation .path div span+span{font-size:10px}
+}

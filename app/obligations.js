@@ -11,14 +11,21 @@ export function simulatedReceipt(o, now) {
 export function record(s,agent,event,order,service,at=Date.now(),details={}) {
   s.events.unshift({at,agent:agent.name,event,order,...service,...details})
 }
-export function takeover(s, from, next, now, reason) {
-  for(const o of s.orders) if(pending(o)&&from.has(o.handler)) {
+export function takeover(s, from, next, now, reason, people) {
+  let changed=false
+  for(const o of s.orders) {
+    if(!pending(o))continue
+    const current=people?.get(o.handler)
+    if(!from.has(o.handler) && !(people && o.handler!==company.id &&
+      (!current || (current.scope!=null && current.scope!==o.netuid))))continue
+    changed=true
     const previous=o.handler
-    o.handler=next.id
+    o.handler=next.scope==null||next.scope===o.netuid?next.id:company.id
     o.history??=[]
-    o.history.push({previous,handler:next.id,at:now,reason})
+    o.history.push({previous,handler:o.handler,at:now,reason})
     if(o.readyAt) o.nextCheck=now
   }
+  return changed
 }
 export function reconcile(o, receipt, now, refund) {
   o.checks=(o.checks||0)+1

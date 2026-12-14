@@ -1,16 +1,20 @@
-import {book,delegate,authorize,adjust,stop} from './authority.js'
+import {book,delegate,adjust,stop} from './authority.js'
+import {practice,requestSpend,decideSpend} from './spending.js'
 import { Refusal } from './flow.js'
 import { serviceFor } from './services.js'
 
-import {company, takeover, followUp, record as audit, identity, pending} from './obligations.js'
+import {company, takeover, followUp, record as audit, identity} from './obligations.js'
 
 export function advance(s,now=Date.now()) {
   const expired=s.agents.filter(a=>!a.revoked&&a.until<=now).map(a=>a.id)
   const b=book(s)
   if(expired.length) for(const a of stop(b,expired,now,'expired',s.successor)) audit(s,a,'EXPIRED',null,null,now)
+  // Older records may have been assigned to a reviewer outside their service scope.
+  const invalid=new Set(s.agents.filter(a=>a.revoked||a.paused).map(a=>a.id))
+  const recovered=takeover(s,invalid,company,now,'recovery',b.people)
   const changed=followUp(s,now,(o,v)=>adjust(b,o,v))
   s.frozen=s.orders.some(o=>o.status==='conflict')||s.remaining<0||s.agents.some(a=>a.left<0)
-  return changed||expired.length>0
+  return recovered||changed||expired.length>0
 }
 
 const uuid = () => crypto.randomUUID()
@@ -18,33 +22,61 @@ function requireThat(ok, reason, status = 400) {
   if (!ok) throw new Refusal(reason, status)
 }
 const amount = n => Number.isSafeInteger(n) && n > 0 && n <= 1000000
-const project = s => ({ ...s, orders:s.orders.toReversed(), agents: s.agents.map(({ secret, ...agent }) => agent) })
+// Spendable credits include all ancestor caps. Stopped agents keep their history, not permission.
+function project(s){
+  const people=new Map(s.agents.map(a=>[a.id,a]))
+  const now=Date.now()
+  const agents=s.agents.map(({secret,...agent})=>{
+    let spendable=s.frozen?0:s.remaining
+    for(let a=agent;a;a=people.get(a.parent)){
+      if(a.paused||a.revoked||a.role==='review'||a.until<=now){spendable=0;break}
+      spendable=Math.min(spendable,a.left)
+    }
+    return {...agent,spendable:Math.max(0,spendable)}
+  })
+  return {...s,orders:s.orders.toReversed(),agents}
+}
 
 // Independent sandbox. Only the owner cookie can manage agents and settle holds.
 export async function workspace(req, store, input, json) {
   const path = new URL(req.url).pathname
+  const view=path==='/api/practice/team'?'team':path==='/api/practice/personal'?'personal':null
+  const cookie=view?'ge_practice_'+view:'ge_owner'
+  const prefix=view?'practice:'+view+':':'owner:'
   const child=path==='/api/delegate'
   const external = child||path === '/api/gateway'
   const post = req.method === 'POST'
   const token = req.headers.get('X-Agent-Key')
-  let key = req.headers.get('cookie')?.match(/(?:^|;\s*)ge_owner=([a-f0-9-]{36})(?:;|$)/)?.[1]
+  let key = req.headers.get('cookie')?.split(';').map(x=>x.trim()).find(x=>x.startsWith(cookie+'='))?.slice(cookie.length+1)
+  if(!/^[a-f0-9-]{36}$/.test(key))key=null
   if (external) {
     requireThat(post && token?.length === 36, 'KEY_REQUIRED', 401)
     const ref = await store.load('tool:' + token)
     requireThat(ref && ref.expires > Date.now(), 'INVALID_KEY', 401)
     key = ref.data
   }
-  const id = 'owner:' + key
+  const id = prefix + key
   const row = key && await store.load(id)
   if (!row || row.expires <= Date.now()) {
     requireThat(!post, 'SESSION_EXPIRED', 401)
     key = uuid()
-    const s = {budget:1000000,remaining:1000000,sequence:0,agents: [], orders: [], events: [], expires: Date.now() + 86400000 }
-    requireThat(await store.create('owner:' + key, JSON.stringify(s), s.expires), 'RETRY', 409)
-    return json(s, 200, { 'Set-Cookie': 'ge_owner=' + key + '; Path=/; HttpOnly; SameSite=Strict; Max-Age=86400' +
+    const s = view?practice(view,Date.now()+86400000):{budget:1000000,remaining:1000000,sequence:0,agents: [], orders: [], events: [], expires: Date.now() + 86400000 }
+    requireThat(await store.create(prefix + key, JSON.stringify(s), s.expires), 'RETRY', 409)
+    return json(project(s), 200, { 'Set-Cookie': cookie+'=' + key + '; Path=/; HttpOnly; SameSite=Strict; Max-Age=86400' +
       (req.url.startsWith('https:') ? '; Secure' : '') })
   }
   const s = JSON.parse(row.data)
+  if(view && post){
+    requireThat(['reset','approve','reject','receipt','settled','released','revoke'].includes(input.action),'INVALID_ACTION')
+    if(input.action==='reset'){
+      const fresh=practice(view,s.expires)
+      requireThat(await store.cas(id,row.v,JSON.stringify(fresh)),'RETRY',409)
+      return json(project(fresh))
+    }
+    // An old tab must not apply a receipt to a fresh example with the same display ID.
+    requireThat(s.requests.some(r=>r.id===input.requestId && r.order===input.order &&
+      r.netuid===input.netuid && (input.action!=='revoke'||r.origin===input.agent)),'NOT_WAITING',409)
+  }
   // Old sessions dropped subnet information. Keep their orders separate.
   for (const o of s.orders) {
     if (o.netuid === undefined) {
@@ -52,8 +84,6 @@ export async function workspace(req, store, input, json) {
       if (o.receipt) Object.assign(o.receipt, serviceFor({}))
     }
   }
-  const stopped=new Set(s.agents.filter(a=>a.revoked).map(a=>a.id))
-  takeover(s,stopped,company,Date.now(),'recovery')
   if(advance(s)) {
     requireThat(await store.cas(id,row.v,JSON.stringify(s)),'RETRY',409)
     row.v++
@@ -65,10 +95,10 @@ export async function workspace(req, store, input, json) {
   const service = scoped ? serviceFor(input) : null
   if (scoped) {
     requireThat(service, 'INVALID_SERVICE')
-    const conflict = s.orders.some(o => o.order === input.order &&
+    const conflict = [...s.orders,...(s.requests??[])].some(o => o.order === input.order &&
       (o.netuid === undefined) !== (input.netuid === undefined))
     requireThat(!conflict, 'SERVICE_REQUIRED', 409)
-    const fields = external ? ['order','units'] : ['action','agent','order','charged','receipt']
+    const fields = external ? ['order','units'] : ['action','agent','order','charged','receipt','requestId']
     requireThat(Object.keys(input).every(k => fields.includes(k) || Object.hasOwn(service,k)), 'FIELDS')
   }
   const matches = o => o.order === input.order && o.netuid === service.netuid &&
@@ -81,12 +111,17 @@ export async function workspace(req, store, input, json) {
     requireThat(agent, 'INVALID_KEY', 401)
     const { order, units } = input
     requireThat(typeof order === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(order) && amount(units), 'INVALID_ORDER')
-    const decision=authorize(b,agent.id,service,order,units,Date.now())
-    record(agent, decision, order)
+    const decision=requestSpend(b,agent,service,order,units,Date.now())
     await save()
     return json({ decision, order, ...service, simulation: true, charged: false })
   }
+  if (!child && ['approve','reject'].includes(input.action)) {
+    decideSpend(b,agent,service,input,Date.now())
+    await save()
+    return json(project(s))
+  }
   if (child||input.action==='create'||input.action==='batch') {
+    requireThat(input.approval===undefined||typeof input.approval==='boolean','INVALID_GRANT')
     const count=!child&&input.action==='batch'?input.count:1
     requireThat(Number.isInteger(count)&&count>=1&&count<=1000,'INVALID_AGENT')
     if(child)requireThat(agent&&!agent.revoked&&!agent.paused,'INACTIVE')
@@ -102,7 +137,7 @@ export async function workspace(req, store, input, json) {
       const name=count===1?prefix:prefix+'-'+(n+1)
       requireThat(!s.agents.some(a=>a.name===name&&!a.revoked),'NAME_TAKEN')
       const a=delegate(b,{id:uuid(),name,parent,until,limit:input.units,scope:input.scope??root?.scope,
-        role:input.role,automatic:input.automatic===true},now)
+        role:input.role,approval:input.approval,automatic:input.automatic===true},now)
       a.secret=uuid()
       issued.push(a)
       record(a,'CREATE')
@@ -132,13 +167,14 @@ export async function workspace(req, store, input, json) {
       const o = findOrder()
       requireThat(o?.status === 'pending', 'NOT_PENDING')
       if (input.action === 'transfer') {
+        requireThat(agent.scope==null||agent.scope===o.netuid,'DENY_SCOPE')
         requireThat(o.handler === company.id && agent !== company, 'REVOKE_FIRST')
         o.history??=[]
         o.history.push({previous:o.handler,handler:agent.id,at:Date.now(),reason:'transfer'})
         o.handler = agent.id
       } else if (input.action === 'receipt') {
         requireThat(!o.readyAt && agent.id === o.handler && !o.receipt && [0,o.units].includes(input.charged), 'INVALID_RECEIPT')
-        o.receipt = {...service, id:uuid(), order:o.order, units:o.units, charged:input.charged, simulation:true}
+        o.receipt = {...service, at:Date.now(), id:uuid(), order:o.order, units:o.units, charged:input.charged, simulation:true}
       } else {
         requireThat(agent.id === o.handler && ['settled','released'].includes(input.action), 'INVALID_ACTION')
         const r = o.receipt
@@ -146,6 +182,7 @@ export async function workspace(req, store, input, json) {
           r.charged === (input.action === 'settled' ? o.units : 0), 'RECEIPT_REQUIRED')
         o.status = input.action
         o.charged=r.charged
+        o.closedAt=Date.now()
         if (o.status === 'released') adjust(b,o,o.units)
       }
       record(agent, input.action, o.order)

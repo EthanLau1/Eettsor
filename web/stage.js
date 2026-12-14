@@ -1,214 +1,13 @@
+import {showDeck} from './deck.js'
 // Shared language helpers are injected by tools/build.js.
 const root = document.getElementById('root'), deck = location.pathname.startsWith('/deck')
 const policies = () => ({proof:tr("逐单核证","Check each receipt"), mistake:tr("误把空回执当零","Treat missing as zero"), clear:tr("全部结清","Clear all"), hold:tr("全部挂起","Hold all"), dispute:tr("全部报争议","Dispute all")})
 const status = () => ({pending:tr("待查","Pending"), unknown:tr("缺回执","No receipt"), settled:tr("已核费","Confirmed"), conflict:tr("有争议","Disputed")})
 const fmt = n => Number(n).toLocaleString('en-GB')
 const button = (id,label,off=false) => `<button data-act="${id}" ${off?'disabled':''}>${label}</button>`
-const brand = () => `<header><a href="/" class="brand">Γ <span>Gamma Exit</span></a><nav><a href="/audit">${tr("签名演练","Signature demo")}</a><a href="/workspace">${tr("连接 n8n","Connect n8n")}</a><a href="${deck?'/':'/deck'}">${deck?tr("交接工作台","Dashboard"):tr("案例演示","Case study")}</a></nav></header>`
+const topbar = () => `<header><a href="/" class="project-name">Gamma Exit</a><nav><a href="/">${tr("费用审核","Spending")}</a><a href="/audit">${tr("签名演练","Signature demo")}</a><a href="/workspace">${tr("连接 n8n","Connect n8n")}</a><a href="${deck?'/':'/deck'}">${deck?tr("交接工作台","Dashboard"):tr("使用演示","Walkthrough")}</a></nav></header>`
 const credit = 'Eettsor　/　Ethan'
-// The public /deck#1 link must always open in paired Chinese and British English.
-// Keep each heading, explanation, action and slide outcome together as a pair.
-const slides = [
- [
-  [
-   "未来设想",
-   "Future scenario"
-  ],
-  [
-   "Agent 退出后，谁来查最后一笔账？",
-   "When an agent leaves, who checks the final bill?"
-  ],
-  [
-   "设想三个人管理一万个 Agent。先看一笔旧单，分清谁被指定、谁已接受、谁查得到原单。",
-   "Imagine three people managing 10,000 agents. Start with one order. Who was assigned, who accepted and who could look it up?"
-  ],
-  [
-   [
-    "设想 · 3 人",
-    "Vision · 3 people"
-   ],
-   [
-    "设想 · 10,000 个 Agent",
-    "Vision · 10,000 agents"
-   ],
-   [
-    "实测 · 1,000 个模拟身份",
-    "Tested · 1,000 simulated agents"
-   ]
-  ]
- ],
- [
-  [
-   "问题",
-   "Problem"
-  ],
-  [
-   "总数对得上，能证明哪一笔扣了费吗？",
-   "Can the total tell us which order was charged?"
-  ],
-  [
-   "两次请求都没有响应，账户合计扣了 1,200 微美元。只看总数，以下三种情况都可能成立。",
-   "Neither request got a response. The account shows a charge of 1,200 microUSD. All three splits fit that total."
-  ],
-  [
-   [
-    "可能一",
-    "Case 1",
-    "X 1,200　Y 0"
-   ],
-   [
-    "可能二",
-    "Case 2",
-    "X 0　Y 1,200"
-   ],
-   [
-    "可能三",
-    "Case 3",
-    "X 500　Y 700"
-   ]
-  ]
- ],
- [
-  [
-   "解决方案",
-   "Solution"
-  ],
-  [
-   "收回消费权，保留查账责任。",
-   "Stop new spending. Keep checking open orders."
-  ],
-  [
-   "沙盒撤销 A，指定 B 跟进。B 是否接受、能否查原单、外部密钥是否已撤，仍需分别核实。新消费要另行授权。",
-   "The sandbox revokes A and assigns B. Check acceptance, lookup rights and external revocation separately. New spending needs its own grant."
-  ],
-  [
-   [
-    "指定 · 已记录 B",
-    "Assigned to B"
-   ],
-   [
-    "接受 · 尚未确认",
-    "Acceptance unconfirmed"
-   ],
-   [
-    "查权 · 等待证据",
-    "Lookup rights unverified"
-   ]
-  ]
- ],
- [
-  [
-   "现场演示 · 模拟",
-   "Live demo · simulation"
-  ],
-  [
-   "如果 Gamma Exit 也离线了呢？",
-   "What if Gamma Exit goes offline too?"
-  ],
-  [
-   "导出快照和双语报告。关闭原站后，用同一检查时刻在本地复算。结果一致仍不能证明服务商已收款，第三方接管也待验证。",
-   "Export the snapshot and report. Replay locally at the same timestamp with the site offline. A match cannot prove payment or independent takeover."
-  ],
-  [
-   [
-    "只读检查",
-    "Read-only check"
-   ],
-   [
-    "保留原始快照",
-    "Keep the snapshot"
-   ],
-   [
-    "离线复算一致",
-    "Offline replay matched"
-   ]
-  ]
- ],
- [
-  [
-   "验证 · 本地离线核心",
-   "Proof · offline core"
-  ],
-  [
-   "十万单中，为什么留下 700 单？",
-   "Why leave 700 orders open?"
-  ],
-  [
-   "另一次十万单模拟中，独立复算确认 99,300 单。500 单无回执，200 单有争议。重启恢复全部订单。自建 SQLite 同样未发现错账，尚无人工降本证据。",
-   "In a separate simulation, independent replay confirmed 99,300 orders. 500 had no receipt and 200 were disputed. All orders survived restart. SQL also showed no errors. Labour savings remain unproven."
-  ],
-  [
-   [
-    "自动核清 · 99.3%",
-    "Automatic closure · 99.3%"
-   ],
-   [
-    "错误结清 · 0",
-    "Incorrect closures · 0"
-   ],
-   [
-    "无人负责 · 0",
-    "Unassigned · 0"
-   ]
-  ]
- ],
- [
-  [
-   "为什么选择 Bittensor",
-   "Why Bittensor"
-  ],
-  [
-   "Agent 可以消失，责任必须延续。",
-   "Agents can disappear. Obligations must survive."
-  ],
-  [
-   "用 Gamma 的服务标识关联原单。企业记录内部授权与交接，按服务商证据核账。尚未验证真实付款和成本节省。",
-   "Link original orders to Gamma service identities. Track internal grants and ownership. Check provider evidence. Live payments and savings remain unverified."
-  ],
-  [
-   [
-    "复用 · 服务身份",
-    "Reuse service identities"
-   ],
-   [
-    "已实现 · 离线检查",
-    "Available · offline checks"
-   ],
-   [
-    "待验证 · 独立接管",
-    "Next · independent takeover"
-   ]
-  ]
- ]
-]
-let page = 0, state, busy = false
-const readPage=()=>/^#[1-6]$/.test(location.hash)?Number(location.hash.slice(1))-1:0
-function present(i) {
-  page = Math.min(slides.length-1,Math.max(0,i))
-  const lang=new URLSearchParams(location.search).get('lang')
-  const mode=lang==='en'?'en':lang==='zh'?'zh':'both'
-  const pair=([zh,en])=>(mode!=='en'?'<span lang="zh-CN">'+zh+'</span>':'')+(mode!=='zh'?'<span lang="en-GB">'+en+'</span>':'')
-  const words=(zh,en)=>mode==='en'?en:mode==='zh'?zh:zh+' · '+en
-  const [label,title,caption,list]=slides[page]
-  const target='#'+(page+1)
-  if(location.hash!==target) history.replaceState(null,'',location.pathname+location.search+target)
-  document.documentElement.lang=mode==='en'?'en-GB':'zh-CN'
-  document.title='Gamma Exit · '+words('双单交接','Order handover')+' '+(page+1)+'/6'
-  root.className='presentation '+mode
-  const languages=[['both','双语 / Both'],['zh','中文'],['en','English (UK)']]
-  const picker=languages.map(([k,v])=>'<a href="'+(k==='both'?location.pathname:'?lang='+k)+target+'" '+(mode===k?'aria-current="true"':'')+'>'+v+'</a>').join('')
-  root.innerHTML=`<header><a class="brand" href="/">Γ <span>Gamma Exit</span></a><nav aria-label="语言 / Language">${picker}</nav></header>
-  <article aria-live="polite">
-    <small>V17.0　/　BITTENSOR　/　SN34　 ·　${words(...label)}</small>
-    <h1>${pair(title)}</h1>
-    <p>${pair(caption)}</p>
-    <section>${list.map(([zh,en,n])=>'<b>'+pair([zh,en])+(n?'<strong>'+n+'</strong>':'')+'</b>').join('')}</section>
-    <footer><div>${credit}　 ·　0${page+1} / 06</div>
-    <nav>${button('prev',words('上一页','Previous'),!page)}${page<5?button('next',words('下一页','Next')):'<a href="/" class="open">'+words('进入演练','Try the demo')+' →</a>'}</nav></footer>
-  </article>
-  <nav class="tools"><a href="/workspace?example=1${mode==='en'?'&lang=en':''}">${words("检查示例旧单","Inspect a sample order")}</a><a href="/audit">${words('签名演练','Signature demo')}</a><a href="/workspace">${words('连接 n8n','Connect n8n')}</a><a href="/">${words('交接工作台','Handover workspace')} ↗</a></nav>`
-  window.scrollTo(0,0)
-}
+let state, busy = false
 function role(key,label) {
   const r = state.race[key], n = r.jobs.filter(j=>j.selected).length
   return `<div><label>${label}　<select id="${key}">${Object.entries(policies()).map(([id,name])=>`<option value="${id}" ${(state[key]||r.policy)===id?'selected':''}>${name}</option>`).join('')}</select></label>
@@ -274,7 +73,7 @@ function render() {
   const {revoked, handler, orders, charged, hold, available, frozen} = state
   const events = state.events.map(localEvent)
   const b = handler==='B', ready = frozen || orders[0].status==='settled', y = orders[1].status
-  root.innerHTML = brand()+`<main><small>V17.0　/　BITTENSOR　/　SN34　·　YUGOS　　${tr("模拟账户","Simulated account")}</small>
+  root.innerHTML = topbar()+`<main><small>V17.0　/　BITTENSOR　/　SN34　·　YUGOS　　${tr("模拟账户","Simulated account")}</small>
     <div class="title"><h1>${tr("Agent 交接工作台","Agent handover")}</h1><nav>${button('export',tr("导出交接单","Export record"))}${button('reset',tr("重置","Reset"))}</nav></div>
     <p>${tr("两笔请求超时，账户共扣 1,200 微美元。模拟 A 退出，系统自动交接查账；也可手动逐步演练。全程不动用真实资金。","Two requests timed out. The account was charged 1,200 microdollars in total. Simulate A leaving for automatic handover and lookup, or step through manually. No real money is involved.")}</p>
     <div class="sample-link"><span>${tr("B 已被指定，能查到原单吗？","B has been assigned. Can B look up the order?")}</span><a href="/workspace?example=1">${tr("检查示例旧单","Inspect a sample order")}</a></div>
@@ -325,7 +124,6 @@ async function sync(action) {
 root.onclick = e=>{
   const action=e.target.dataset.act
   if(!action||busy) return
-  if(deck) return present(page+(action==='next'?1:-1))
   if(action.startsWith('scale-'))return measure(Number(action.slice(6)))
   if(action==='export'){
     const a=document.createElement('a')
@@ -334,9 +132,10 @@ root.onclick = e=>{
   } else if(action!=='reset'||confirm(tr("重置本次演练？请先导出需要保留的交接单。","Reset this exercise? Export any records you want to keep first.")))sync(action==='retry'?undefined:action)
 }
 root.onchange=()=>sync('race')
-if(deck){
-  present(readPage())
-  window.onhashchange=()=>present(readPage())
-  document.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight')present(page+(e.key==='ArrowRight'?1:-1))}
-}else if (location.hash==='#demo') location.replace(route('/audit'))
-else sync()
+if(deck) showDeck(root)
+else if (location.hash==='#demo') location.replace(route('/audit'))
+else if(new URL(location.href).searchParams.has('handover')) sync()
+else {
+  root.onclick=root.onchange=null
+  import('./home.js').then(({start})=>start(root))
+}

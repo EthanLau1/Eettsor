@@ -59,7 +59,7 @@ async function run(req, store, proof) {
   const post = req.method === 'POST'
   const args = post ? await body(req) : {}
   if (path === '/api/exit') return session(req, store, args, json)
-  if (path === '/api/delegate' || path === '/api/workspace' || path === '/api/gateway')
+  if (path === '/api/practice/team' || path === '/api/practice/personal' || path === '/api/delegate' || path === '/api/workspace' || path === '/api/gateway')
     return workspace(req, store, args, json)
   const token = req.headers.get('Idempotency-Key')
   if (post) check(typeof token === 'string' && /^[a-z0-9-]{8,80}$/.test(token), 'IDEMPOTENCY_KEY')

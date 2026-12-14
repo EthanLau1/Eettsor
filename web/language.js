@@ -4,7 +4,9 @@ export const route = path => path + (en ? '?lang=en' : '')
 export function languageButton(redraw) {
   document.documentElement.lang = tr('zh-CN','en-GB')
   if (!location.pathname.startsWith('/deck')) document.title = 'Gamma Exit · ' + (document.querySelector('h1')?.textContent || tr('Agent 权限交接','Agent handover'))
-  document.querySelector('meta[name="description"]').content = tr('在 Bittensor SN34 演练 Agent 撤权、在途请求核对与责任交接。','Practise revoking agent access, checking outstanding requests and handing over responsibility on Bittensor SN34.')
+  document.querySelector('meta[name="description"]').content = document.getElementById('spending')
+    ? tr('接入钱包或账单，审核 Agent 支出，追溯申请与回执。','Connect a wallet or import bills to review agent spending and trace receipts.')
+    : tr('在 Bittensor SN34 演练 Agent 撤权、在途请求核对与责任交接。','Practise revoking agent access, checking outstanding requests and handing over responsibility on Bittensor SN34.')
   document.querySelectorAll('a[href^="/"]:not([download])').forEach(a=>{
     if (!['/','/deck','/workspace','/audit'].includes(a.pathname)) return
     const target=new URL(a.href)

@@ -1,14 +1,20 @@
 import { createServer } from 'node:http'
-import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
 import { asset } from './app/assets.js'
 import { api } from './app/api.js'
 import { localProof, localStore } from './app/local.js'
 
-const port = Number(process.env.PORT || 4178)
-const store = localStore()
-const proof = process.env.GE_ENGINE === 'edge' ? await import('./app/edge-proof.js') : localProof()
-const files = {}
-for (const file of ['index.html','app.js','scale.js','styles.css','audit.js','audit.css','workspace.js','workspace.css'])
+const port = Number(process.env.PORT || 4198)
+// Keep the database beside the server even when app/local.js is bundled into mvp.mjs.
+const bundled = typeof EMBEDDED_WEB !== 'undefined'
+const ledger = join(import.meta.dirname, 'gamma-exit.sqlite')
+const previous = join(import.meta.dirname, 'mvp.sqlite')
+const db = process.env.GE_DB || (!existsSync(ledger) && existsSync(previous) ? previous : ledger)
+const store = localStore(db, db===previous)
+const proof = process.env.GE_ENGINE === 'sdk' ? localProof() : await import('./app/edge-proof.js')
+const files = bundled ? EMBEDDED_WEB : {}
+if (!bundled) for (const file of ['index.html','app.js','scale.js','styles.css','audit.js','audit.css','workspace.js','workspace.css'])
   files['/'+file] = readFileSync(new URL('./dist/web/'+file,import.meta.url),'utf8')
 
 const tooLarge = () =>

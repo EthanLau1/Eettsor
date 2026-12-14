@@ -7,7 +7,7 @@ import { DatabaseSync } from 'node:sqlite'
 
 const root = join(import.meta.dirname, '..')
 
-export function localStore(path = process.env.GE_DB || join(root, 'gamma-exit.sqlite')) {
+export function localStore(path = process.env.GE_DB || join(root, 'gamma-exit.sqlite'), importPractice = false) {
   const db = new DatabaseSync(path)
   db.exec(`
     PRAGMA busy_timeout = 2500;
@@ -31,6 +31,12 @@ export function localStore(path = process.env.GE_DB || join(root, 'gamma-exit.sq
       INSERT INTO history(archived,kind,data) VALUES(old.expires,'exit',old.data);
     END;
   `)
+  // Copy only unexpired demos from the previous zero-install edition. Leave its table intact.
+  if (importPractice && db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='states'").get()) {
+    db.prepare(`INSERT OR IGNORE INTO sessions(k,v,data,expires)
+      SELECT k,v,data,expires FROM states WHERE expires>? AND
+      (k LIKE 'practice:personal:%' OR k LIKE 'practice:team:%' OR k LIKE 'gx2:%')`).run(Date.now())
+  }
   const prune = db.prepare("DELETE FROM sessions WHERE expires <= ? AND k NOT LIKE 'owner:%'")
   const owners=db.prepare("SELECT k,data,v,expires FROM sessions WHERE k LIKE 'owner:%'")
   const archive=db.prepare("INSERT INTO history(archived,kind,data) VALUES(?,?,?)")

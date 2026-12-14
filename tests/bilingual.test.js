@@ -47,7 +47,7 @@ test('the dashboard switches in place, preserving records and open details', asy
     elements.root.querySelector=()=>details
     const state={orders:[{id:'X',status:'pending'},{id:'Y',status:'pending'}],events:['A 已签发 X、Y，均未收到响应'],race:{baseline:{score:0}}}
     for(const k of ['sender','reviewer']) state.race[k]={jobs:[],hits:[]}
-    const location=new URL('https://example.test/?lang='+lang)
+    const location=new URL('https://example.test/?handover=1&lang='+lang)
     runInNewContext(script,{URL,document,location,history:{replaceState(_,__,url){location.href=url}},fetch:async()=>{calls++;return {ok:true,json:async()=>state}}})
     await new Promise(resolve=>setImmediate(resolve))
     for(const english of [lang==='en',lang!=='en']){

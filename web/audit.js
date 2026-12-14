@@ -18,7 +18,7 @@ function record(target,title,data) {
 }
 function show(s) {
   const l=s.ledger, ok=s.accepted, blocked=s.risk||l.frozen, issued=!!s.allowance
-  root.innerHTML=`<header><a class="brand" href="/">Γ <span>Gamma Exit</span></a><nav><a href="/">${tr("双单交接","Two orders")}</a><a href="/workspace">${tr("连接 n8n","Connect n8n")}</a><a href="/deck">${tr("案例演示","Case study")}</a></nav></header>
+  root.innerHTML=`<header><a class="project-name" href="/">Gamma Exit</a><nav><a href="/">${tr("费用审核","Spending")}</a><a href="/?handover=1">${tr("交接演练","Handover")}</a><a href="/workspace">${tr("连接 n8n","Connect n8n")}</a><a href="/deck">${tr("使用演示","Walkthrough")}</a></nav></header>
     <main id="audit"><small>BITTENSOR　/　SN34 YUGOS　·　${tr("独立模拟账户","Separate simulated account")}</small>
     <div class="title"><h1>${tr("签名与交接审计","Signature and handover audit")}</h1><nav><a id="report" download>${tr("导出交接单","Export record")}</a>${button('load',tr("刷新","Refresh"))}${button('reset',tr("重置","Reset"))}</nav></div>
     <p>${tr("在同一企业账户下，先撤权，再查旧单，最后单独授额。公开开发身份用于本地验签，所有服务响应与美元余额均为模拟数据。","Revoke access, check the original order and set a separate limit on the same company account. Public development identities are used for local verification. All service responses and USD balances are simulated.")}</p>

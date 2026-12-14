@@ -17,6 +17,12 @@ Team · 团队：**Eettsor**
 **Gamma Exit explores economic continuity for agents on Bittensor.** The V17.0 prototype simulates how a team can block an outgoing agent’s new requests at its gateway and keep track of who follows up on earlier orders.<br>
 **Gamma Exit 探索如何让 Bittensor 上的 Agent 退出后，其经济责任仍有人承接。** V17.0 原型模拟团队如何通过受控网关拒绝已退出 Agent 的新消费请求，并记录每笔旧单由谁跟进。
 
+[MVP · 原型](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/) · [Demo Deck · 双语路演](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/deck#1) · [PDF · 六页讲稿](Gamma-Exit-Deck.pdf) · [Source · 源码](https://github.com/EthanLau1/Eettsor)
+
+**Try the local MVP · 本地体验**<br>
+Review Atlas’s 12-credit request, revoke spending access and trace the receipt for the same order. Test credits only. A wallet is optional.<br>
+先看 Atlas 想花的 12 积分，停用它以后，再查这笔钱到底扣了没有。仅使用测试积分，钱包可选。
+
 ## Project overview · 项目导览
 
 <details>
@@ -149,7 +155,16 @@ Revocable authority, persistent obligations and verifiable handovers could exten
 **Simulations · 模拟演练**<br>
 No wallet or payment required. / 无需钱包或付款。
 
-- [Try the two-order handover · 演练双单交接](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/)
+**Connect wallet → Connect agent → Review spending.** A wallet is optional. Personal lets you set a limit for each agent. Business adds a shared budget and lets you choose who checks outstanding bills. The examples are separate. The two views share one browser workspace for 24 hours. There are no separate team accounts. Choose Handover for the two-order exercise.
+
+**连接钱包 → 接入 Agent → 审批和查账。** 钱包可跳过。个人可以给每个 Agent 设上限，企业还可以设团队总预算、选人查旧账。两份示例分开保存。接入自己的 Agent 后，两个入口共用当前浏览器的工作区，记录保留 24 小时，暂不支持多人独立登录。另点「交接演练」可以试两笔订单的例子。
+
+**Wallet and statements · 钱包与账单**<br>
+Connect a compatible Substrate or EVM extension to match the optional `payer` field in a local JSON statement by public address. No signature or transfer is requested. This cannot prove ownership or discover agent activity on-chain. Download the template. Imported bills are read-only, unverified and kept in page memory. Exclude secrets.
+
+可连接兼容 Substrate 或 EVM 的浏览器钱包，以公开地址匹配本地 JSON 账单可选的 `payer` 字段。页面不请求签名或转账，不能证明账户归属或自动识别链上 Agent 活动。导入格式见页面模板，账单仅在当前页面内存只读查看，付款未经验证。请勿包含密钥。
+
+- [Try the two-order handover · 演练双单交接](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/?handover=1)
 - [Inspect a sample order · 检查示例旧单](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/workspace?example=1)
 
 **Tools · 工具**
@@ -158,6 +173,9 @@ No wallet or payment required. / 无需钱包或付款。
 - [Signature lab · 签名演练](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/audit)
 
 **Presentation · 路演资料**
+
+The first two slides show how to match bills and connect an agent. Slides 3–6 open the same personal example, `GX-P-103`. Choose **Approve and set aside 12 credits**, then **Stop agent and take over this bill**. Choose **Simulate a zero bill** and **Confirm no charge and restore budget**. The budget goes **268 → 256 → 268**. Choose **Check bill** to see Activity.<br>
+前两页讲怎么找到自己的账单、接入 Agent。第 3–6 页都能打开同一笔个人示例 `GX-P-103`。依次点「同意，先留出 12 积分」「停用 Agent，旧单我来查」「模拟收到 0 积分账单」「确认没扣费，放回预算」。预算变化是 **268 → 256 → 268**。最后点「查账」看「处理记录」。
 
 - [View the six-slide deck · 在线查看六页路演](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/deck#1)
 - [View or download the PDF · 查看或下载六页路演 PDF](Gamma-Exit-Deck.pdf)
@@ -171,7 +189,7 @@ A submits orders X and Y. Both responses go missing. The **1,200 microUSD** tota
 
 A 提交 X、Y 两单，两次响应都丢了。仅凭 **1,200 微美元** 的总扣费，B 无法判断费用归属，必须逐笔查原始回执。
 
-**Automatic handover · 自动交接**
+**[Handover · 交接演练](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/?handover=1)**　This example uses microUSD and its own ledger. / 这组示例用微美元，与首页的测试积分分开记账。
 
 Select **Simulate exit and auto-handover**. Grant B 500 microUSD separately. Spend 100 as B, simulate conflicting charges, try spending 100 again, supply the final zero bill and spend 100 once more.
 
@@ -241,7 +259,7 @@ Select **Run group handover**. A and three descendants share a 10-credit spendin
 
 点击「运行集群交接」。A 与三个下级共用 10 个模拟积分的消费上限。两笔订单分别预留 6 分和 4 分后，再申请 1 分会被拒绝。B 接手查账后退出，企业接管，C 的独立授权仍有效。
 
-**Workspace · 工作区** — Set the organisation budget before the first grant. Choose parent, role, subnet, lifetime and batch size. Save credentials when issued. Select multiple grants to revoke them together. Pausing stops dependent branches. Resuming requires new grants. External revocation remains unverified.
+**[Business setup · 企业接入](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/workspace?approval=1&view=team)** — Set the organisation budget before the first grant. Choose parent, role, subnet, lifetime and batch size. Save credentials when issued. Select multiple grants to revoke them together. Pausing stops dependent branches. Resuming requires new grants. External revocation remains unverified.
 
 首次授权前设置组织预算，再选择父级、角色、子网、期限和数量。批量凭据仅在签发时显示，请妥善保存。可选中多个身份批量撤权。暂停会停用依赖分支，恢复使用需重新授权。外部撤权尚未核实。
 
@@ -250,8 +268,8 @@ Select **Run group handover**. A and three descendants share a 10-credit spendin
 **Goal · 目标** — One human. Thousands of agents. Automate routine handovers so people handle exceptions. Actual staff time remains unmeasured.<br>
 一个人，管理成千上万个 Agent。目标是自动完成日常交接，让人只处理异常。实际管理工时尚未测量。
 
-**Browser · 浏览器** — In the [MVP](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/), select 1,000 agents under **Scale test**. This runs in memory without signing or a database restart.<br>
-在[线上工作台](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/)的「规模实验」中选择 1,000 个 Agent。浏览器只做内存模拟，不执行签名或数据库重启。
+**Browser · 浏览器** — In [Handover](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/?handover=1), select 1,000 agents under **Scale test**. This runs in memory without signing or a database restart.<br>
+在[交接演练](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/?handover=1)的「规模实验」中选择 1,000 个 Agent。浏览器只做内存模拟，不执行签名或数据库重启。
 
 **Local benchmark · 本地基准测试** — The [signature and SQLite restart test](evidence/README.md) used 100,000 synthetic orders. Of the 99,300 automatically reconciled, 89,300 cost one credit and 10,000 cost zero. Missing receipts (500) and disputes (200) kept 700 credits reserved.
 
@@ -306,8 +324,13 @@ The separate n8n experiment used Subtensor localnet subnet 2 and a mock provider
 <details>
 <summary><strong>15 · Local and offline setup · 免安装演练、完整服务与离线包</strong></summary>
 
-**Zero-install MVP · 免安装演练**　Use Node.js 24+ and run `node mvp.mjs`. Open the address printed in the terminal. Two-order and group handovers, scale replay, policy trials, export and slides work offline. The sample check, workspace and signature lab open the hosted site in this minimal edition. For the full local edition, stop the minimal server first. Both default to `http://127.0.0.1:4178`. Run the following in a POSIX shell.<br>
-有 Node.js 24 即可运行 `node mvp.mjs`，在浏览器打开终端显示的地址，无需 npm 安装。双单与集群交接、规模实验、激励、导出、路演均可离线运行。示例检查、工作区与验签入口跳转到在线版。切换到完整本地版前先停止免安装版，两者默认都使用 `http://127.0.0.1:4178`。在 macOS 或 Linux 终端运行以下命令。
+**Run the local demo · 直接体验**<br>
+With Node.js 24+, run `node mvp.mjs` from the project or an unpacked demo folder. Open [Spending](http://127.0.0.1:4198/) and the [six slides](http://127.0.0.1:4198/deck#1) in the same browser. Wallet matching, local files, requests, handover checks and the signature exercise stay local. Choose **Personal** for Atlas. A real wallet is optional. No real payment is made.<br>
+用 Node.js 24+ 在项目或解压目录运行 `node mvp.mjs`，在同一浏览器打开[费用审核](http://127.0.0.1:4198/)和[六页演示](http://127.0.0.1:4198/deck#1)。选「个人」体验 Atlas。钱包匹配、导入账单、发申请、查旧单和签名演练都在本机完成，钱包可跳过，不会真的付款。
+
+**Run from source · 从源码启动**<br>
+Stop the other local server first. All editions default to port 4198. Set `PORT` to change it and use the printed URL with `/deck#1`. Standalone HTML points to 4198. The default database is `gamma-exit.sqlite` beside the server. If only the earlier `mvp.sqlite` exists, the server reuses it and copies unexpired examples into the current table. Separate folders keep separate ledgers. Set `GE_DB` to select a file explicitly.<br>
+先停掉原来的本地服务。各版本默认使用 4198 端口。可用 `PORT` 改端口，在终端给出的网址后加 `/deck#1` 打开演示。独立 HTML 的演练链接固定指向 4198。账本默认保存在服务端文件旁的 `gamma-exit.sqlite`。若只有旧的 `mvp.sqlite`，会沿用它，并把未到期的示例复制到现用表。不同目录的账本分开保存，可用 `GE_DB` 指定文件。
 
 ```sh
 npm ci
@@ -326,8 +349,8 @@ node inspect-handover.mjs --source history-v1 --file history.json --at 2026-12-0
 
 **Browser views · 页面与脚本**
 
-All four views use native browser controls, shared styles and routing. The two-order desk and deck share one script. The n8n sandbox and signature lab load their own scripts only when opened. The signature lab has a separate single-order audit format and a legacy disclosure exercise. Its exports cannot be checked with the two-order script.<br>
-四个入口使用浏览器原生控件，共用基础样式和页面路由。双单工作台与路演使用同一份脚本。n8n 和签名演练按需加载。签名演练保留旧版单笔披露规则，单笔审计导出不适用双单复算脚本。
+Spending opens at `/`. The walkthrough at `/deck#1` uses the same step names and opens the same personal order. Select Handover at `/?handover=1` for the separate two-order exercise. Manage agents at `/workspace`. The signature exercise at `/audit` uses its own records. Its export does not work with the two-order checker. The default engine uses JavaScript sr25519. The source server can also run with `GE_ENGINE=sdk` after the Python SDK is installed.<br>
+首页 `/` 用来审批和查账。`/deck#1` 的步骤名称和首页一致，能打开同一笔个人示例。要体验两笔旧单，选「交接演练」`/?handover=1`。接入管理在 `/workspace`，签名演练在 `/audit`。签名演练的记录独立，不能用双单脚本复算。默认用 JavaScript sr25519，安装 Python SDK 后可设置 `GE_ENGINE=sdk` 启动源码服务。
 
 </details>
 
@@ -398,10 +421,20 @@ The optional Python 3.12 SDK tests check signature interoperability separately. 
 <details>
 <summary><strong>18 · n8n, subnet isolation and delegation · n8n 接入、子网隔离与子级授权</strong></summary>
 
+**Per-request review · 逐笔审批**
+
+Open **Connect agent** from the local home page. Keep **Ask me every time** selected. A gateway call returns `REVIEW_REQUIRED` without reserving credits. The workspace owner approves or rejects under Orders or in **Review spending → My agents**. Approval rechecks the grant and available budget. Rejected IDs return `DENY_REJECTED` on an identical retry. Child agents inherit review requirements. Only test credits are affected. Use a separate agent for the direct-reservation test below.
+
+从本地首页点「接入 Agent」，保留「每笔都要我同意」。网关调用返回 `REVIEW_REQUIRED`，暂不占用额度。工作区所有者可在订单区或「审批和查账 → 我接入的 Agent」批准或拒绝。批准时重新核验权限和预算再预留，已拒绝的原单重试返回 `DENY_REJECTED`。子级继承审批要求，仅影响测试积分。下面的自动预留测试请另建一个 Agent。
+
+**Check the bill · 查账**<br>
+Approval sets the credits aside. Under **How to check bills**, automatic mode posts a simulated full charge. To repeat the zero-bill example, select **I’ll check each mock bill** when adding the agent. After approval, select **Simulate a zero bill** and **Confirm no charge and restore budget** under **My agents**. The example ledger and your agents’ ledger are separate.<br>
+同意申请后先留出积分。「怎么确认费用」默认自动确认全额模拟账单。要试演示里的零费用流程，添加 Agent 时选「我来确认模拟账单」。同意申请后，在「我接入的 Agent」里点「模拟收到 0 积分账单」「确认没扣费，放回预算」。示例和你接入的 Agent 分开记账。
+
 **1 · Test revocation / 验证撤权**
 
-In `/workspace`, create a spending agent with at least 5 available credits and access to subnet 34. POST `{"netuid":34,"order":"job-1","units":5}` to the displayed URL using an `X-Agent-Key` Header Auth credential. Repeat once, revoke and try a fresh order. Never use a live payment key.<br>
-在工作区创建可向子网 34 消费、可用额度至少 5 分的 Agent，用 n8n 的 Header Auth 保存测试凭证，通过 `X-Agent-Key` 向页面给出的地址 POST 上述 JSON。重复一次，再撤权并尝试新单。请勿使用真实付款密钥。
+In `/workspace`, choose **Reserve within limit** and create a spending agent with at least 5 available credits and access to subnet 34. POST `{"netuid":34,"order":"job-1","units":5}` to the displayed URL using an `X-Agent-Key` Header Auth credential. Repeat once, revoke and try a fresh order. Never use a live payment key.<br>
+在工作区选择「限额内不用问我」，创建可向子网 34 消费、可用额度至少 5 分的 Agent，用 n8n 的 Header Auth 保存测试凭证，通过 `X-Agent-Key` 向页面给出的地址 POST 上述 JSON。重复一次，再撤权并尝试新单。请勿使用真实付款密钥。
 
 Check `decision` in the JSON response. Expect `ALLOW`, `REPLAY`, then `DENY_REVOKED`. HTTP 200 alone does not indicate approval. A different order ID can create another hold before revocation.
 
@@ -430,7 +463,7 @@ On `RETRY`, check state first. Delegation uses a child name. For a gateway order
 **4 · Export before reset / 重置前导出**
 
 On revocation, pending orders go to the designated active successor if eligible, otherwise to the organisation. The full local server checks every second for mock receipts due for review. Manual mode retains the owner-selected exercise. It cannot prove a live charge. The two-order demo and n8n sandbox have separate sessions lasting 30 days and 24 hours respectively. Export the handover before resetting.<br>
-撤权时，沙盒将未结订单交给仍有效且未被连带撤权的指定接手人，否则由企业接管。完整本地服务每秒检查哪些模拟回执已到查询时间，手动演练仍可由管理员选择回执。它无法证明真实扣款。双单演练和 n8n 沙盒的访问期分别为 30 天和 24 小时，互不串账。重置前请先导出交接单。
+撤权时，沙盒将未结订单交给服务范围匹配、仍有效且未被连带撤权的指定接手人，否则由企业接管。完整本地服务每秒检查哪些模拟回执已到查询时间，手动演练仍可由管理员选择回执。它无法证明真实扣款。双单演练和 n8n 沙盒的访问期分别为 30 天和 24 小时，互不串账。重置前请先导出交接单。
 
 </details>
 
@@ -439,19 +472,17 @@ On revocation, pending orders go to the designated active successor if eligible,
 <details>
 <summary><strong>19 · Bilingual checks for the MVP, deck and PDF · MVP、路演与 PDF 双语验收</strong></summary>
 
-**MVP · 交互页面** — Check `/`, `/audit` and `/workspace` on mobile and desktop with `?lang=en` and `?lang=zh`. The English (UK) / 中文 switch must preserve the session, orders, forms, grants, keys and progress. Include new screens and copy in both languages.
+**MVP · 交互页面** — Check `/`, `/?handover=1`, `/audit` and `/workspace` on mobile and desktop with `?lang=en` and `?lang=zh`. The English (UK) / 中文 switch must preserve the session, orders, forms, grants, keys and progress. Include new screens and copy in both languages.
 
-在手机和电脑上按上述路径和参数检查首页、签名演练及 n8n 工作区。页头切换英式英文与中文时，须保留会话、订单、表单、授权、密钥及进度。新增页面和文案同步提供双语。
+在手机和电脑上按上述路径和参数检查首页、交接演练、签名演练及 n8n 工作区。页头切换英式英文与中文时，须保留会话、订单、表单、授权、密钥及进度。新增页面和文案同步提供双语。
 
 **Deck and PDF · 路演与 PDF** — At `/deck` and `/deck#1`, show both languages by default on all six slides, including headings, explanations, results and navigation. Preserve slide position on language changes and both languages in the PDF.
 
 两个路演入口默认六页中英同屏，覆盖标题、说明、结果和导航。切换语言保留页码，PDF 保留双语。
 
-**Release · 发布** — Run `node --test tests/bilingual.test.js tests/deck.test.js` before publishing. Recheck the original links on both device sizes after release, redesigns or entry point changes.
-
-发布前运行上述双语与路演测试。发布、改版或入口变更后，在手机和电脑上复查原链接。
-
-交接检查用例 V01–V11 覆盖只读复算、证据顺序和隔离。用例 V12 还需在视口宽度为 390 和 1440 像素时切换语言，验证检查无新增请求、后台轮询保留旧报告、重新检查反映新数据。 / Handover cases V01–V11 cover read-only replay, ordering and isolation. For V12 also switch languages at 390 and 1440 px, verify zero inspection requests and check that background polling preserves the old report until reinspection.
+**Reproduce the demo · 复现演示**<br>
+Run `node mvp.mjs` with Node 24 or later. Open `/deck#1` on the same server and follow Atlas’s request from approval to the final bill. To check both languages from source after installing dependencies, run `node --test tests/bilingual.test.js tests/deck.test.js`.<br>
+用 Node 24 或更高版本运行 `node mvp.mjs`。在同一服务打开 `/deck#1`，跟着 Atlas 从申请用钱走到查账。要从源码检查两种语言，安装依赖后运行 `node --test tests/bilingual.test.js tests/deck.test.js`。
 
 </details>
 
