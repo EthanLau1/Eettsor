@@ -1,5 +1,6 @@
 import {tr,languageButton,route} from './language.js'
-import {messages, scenarios, statuses, money, when, names} from './labels.js'
+import {request} from './io.js'
+import {message, scenarios, status, money, when, names} from './labels.js'
 
 const root = document.getElementById('root')
 const reviews = () => ({submit:tr("如实提交","Submit accurately"),verify:tr("独立复核","Review independently"),omit:tr("模拟漏报","Simulate an omission"),'false-clear':tr("虚假结清","Falsely mark as settled"),self:tr("尝试自审","Attempt self-review")})
@@ -29,7 +30,7 @@ function show(s) {
       ${button('accept',tr("B 确认接收","Accept as B"),!s.revoked||ok)}${button('decline',tr("拒绝接收","Decline"),!s.revoked||ok||s.declined)}</div>
       <p id="metrics"></p>${button('connect',tr("生成 n8n 只读链接","Create read-only n8n link"))}<div id="link"></div></aside>
     <aside><small>02　${tr("查询原单 · 不重新购买","Check the original order without buying again")}</small><h3>${s.closed?tr("旧单已核清","Original bill confirmed"):tr("旧单与账户待核","Order and balance awaiting review")}</h3>
-      <div class="actions">${mapped(scenarios,(k,v)=>button('case:'+k,k==='normal'?tr("核对旧单","Check original order"):v,!ok))}</div>
+      <div class="actions">${mapped(scenarios,(k,v)=>button('case:'+k,k==='normal'?tr("核对旧单","Check original order"):tr(...v),!ok))}</div>
       <p>${tr("选择情景即可查账。余额不符会冻结本轮新支出。展开订单查看凭据。","Choose a scenario to check the bill. A balance mismatch freezes new spending for this exercise. Expand the order to see the evidence.")}</p><div id="orders"></div></aside>
     <aside><small>03　${tr("新增消费 · 模拟 USD","New spending · simulated USD")}</small><h3>${blocked?tr("暂停新支出","Spending paused"):issued?tr("B 已获得独立授权","B has separate authorisation"):tr("接管旧单不会自动授额","Taking over an order grants no spending rights")}</h3>
       <form class="actions"><label>${tr("新额度","New limit")} <input name="amount" type="number" required min="0.002" step="0.000001" value="0.500000"></label>
@@ -49,8 +50,8 @@ function show(s) {
   set('points',`${tr("提交 ","Submission ")}${s.scores.sender}${tr(" + 复核 "," + review ")}${s.scores.reviewer}　/　${tr("10 分","10 points")}`)
   if(link) set('link',`${tr("n8n GET · 到 ","n8n GET · Expires at ")}${when(link.expires)}${tr(" 有效，仅返回 A 的授权判断。请勿公开。",". Only returns A’s authorisation decision. Keep private.")}\n${location.origin+link.path}`)
   if(s.probe) set('probe',mapped(probes(),(k,v)=>(s.probe[k]?tr("已复现","Reproduced"):tr("未复现","Not reproduced"))+' · '+v+'\n'))
-  for(const o of l.orders) record('#orders',`${o.id} · ${tr("原授权 ","Original authorisation: ")}${o.owner} · ${statuses[o.status]} · ${tr("已扣 ","Charged ")}${money(o.charged)}`,o)
-  for(const e of s.events.slice().reverse()) record('#history',`${when(e.at)} · ${names[e.actor]} · ${messages[e.event]||e.event}${e.proofs.length?tr(" · sr25519 已验签"," · sr25519 verified"):''}`,e)
+  for(const o of l.orders) record('#orders',`${o.id} · ${tr("原授权 ","Original authorisation: ")}${o.owner} · ${status(o.status)} · ${tr("已扣 ","Charged ")}${money(o.charged)}`,o)
+  for(const e of s.events.slice().reverse()) record('#history',`${when(e.at)} · ${names[e.actor]} · ${message(e.event)||e.event}${e.proofs.length?tr(" · sr25519 已验签"," · sr25519 verified"):''}`,e)
   record('#history',tr("Finney 历史注册快照 · 非实时","Historical Finney registration snapshot · not live"),s.network)
   languageButton(()=>{
     const amount=root.querySelector('input').value
@@ -69,18 +70,17 @@ async function run(act='load',args={}) {
     const [op,k]=act.split(':')
     const urls={load:'/api/session?optional=1',reset:'/api/demo/reset',connect:'/api/demo/connect',case:'/api/orders/job-1/reconcile',new:'/api/requests'}
     const body=({review:{mode:k},case:{scenario:k},new:{job:'job-b-1'}})[op]||args
-    const res=await fetch(urls[op]||path()+'/'+op,op==='load'?{}:{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':crypto.randomUUID(),'X-Handoff':state?.id||''},body:JSON.stringify(body)})
-    const data=await res.json()
-    if(!res.ok) throw Error(data.error)
+    const data=op==='load'?await request(urls.load):await request(urls[op]||path()+'/'+op,body,
+      {'Idempotency-Key':crypto.randomUUID(),'X-Handoff':state?.id||''})
     if(op==='load'&&!data.state){busy=false; return run('reset')}
     if(op==='connect') link=data
     else {if(state?.id!==data.state.id) link=null; state=data.state}
     show(state)
-    notice(()=>state.busy?tr("正在签名…","Signing…"):messages[data.result]||tr("已同步当前演练","Exercise synced"))
+    notice(()=>state.busy?tr("正在签名…","Signing…"):message(data.result)||tr("已同步当前演练","Exercise synced"))
     if(state.busy) timer=setTimeout(()=>run(),1300)
   } catch(error) {
     if(!state) root.innerHTML='<output></output>'+button('load',tr("重试","Retry"))
-    notice(()=>messages[error.message]||tr("暂时无法完成，请刷新核对。只读链接到期后需重置演练。","Refresh and check again. Reset the exercise if the read-only link has expired."))
+    notice(()=>message(error.message)||tr("暂时无法完成，请刷新核对。只读链接到期后需重置演练。","Refresh and check again. Reset the exercise if the read-only link has expired."))
   } finally { busy=false }
 }
 root.onclick=e=>{

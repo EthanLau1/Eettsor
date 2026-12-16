@@ -1,16 +1,11 @@
 import { initial, reconcile, openOrder, settleNew, scenes } from './ledger.js'
 import { review } from './review.js'
+import { Refusal } from './authority.js'
 
-export { scenes }
+export { scenes, Refusal }
 export const limits = { maxWrites: 128, ttl: 86400000 }
 const ceiling = 2000, charge = 1200
 
-export class Refusal extends Error {
-  constructor(message, status = 409) {
-    super(message)
-    this.status = status
-  }
-}
 function check(ok, reason, status) {
   if (!ok) throw new Refusal(reason, status)
 }

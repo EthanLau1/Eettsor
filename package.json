@@ -3,6 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#digests": {
+      "node": "./app/node-digests.js",
+      "default": "./app/digests.js"
+    }
+  },
   "engines": {
     "node": ">=24"
   },

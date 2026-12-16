@@ -1,3 +1,5 @@
+import {validReceipt} from './services.js'
+
 // One account window at a time. Never use a running sum to pick a winning receipt.
 // 同一对账窗口整体判定，先校验再入账。
 export function reconcileWindow(orders, lookup, total) {
@@ -6,8 +8,7 @@ export function reconcileWindow(orders, lookup, total) {
   let sum = 0, complete = true, conflict = false
   for (const {receipt:r, key, limit=2000} of rows) {
     if (!r || !r.finalized) { complete = false; continue }
-    if (r.key !== key || !r.rid || seen.has(r.rid) ||
-        !Number.isSafeInteger(r.charge) || r.charge < 0 || r.charge > limit) conflict = true
+    if (!validReceipt(r,key,limit) || seen.has(r.rid)) conflict = true
     seen.add(r.rid)
     sum += r.charge
   }

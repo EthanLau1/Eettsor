@@ -12,3 +12,16 @@ export function serviceFor({netuid, provider, serviceHotkey}) {
     (provider === undefined || s.provider === provider) &&
     (serviceHotkey === undefined || s.serviceHotkey === serviceHotkey))
 }
+
+// Both the gateway and the statement viewer use the full, original service identity.
+// 网关和查账页共用完整的原单身份，旧单保留空字段。
+const prefixes = new Map(services.map(({netuid,provider,serviceHotkey})=>
+  [netuid,{provider,serviceHotkey,prefix:JSON.stringify([netuid,provider,serviceHotkey]).slice(0,-1)+','}]))
+export function identity({netuid,provider,serviceHotkey,order}) {
+  const service=prefixes.get(netuid)
+  if(service && service.provider===provider && service.serviceHotkey===serviceHotkey && typeof order==='string')
+    return service.prefix+JSON.stringify(order)+']'
+  return JSON.stringify([netuid,provider,serviceHotkey,order])
+}
+export const validReceipt = (r,key,limit=2000) => r.key===key && !!r.rid &&
+  Number.isSafeInteger(r.charge) && r.charge>=0 && r.charge<=limit

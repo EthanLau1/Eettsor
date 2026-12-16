@@ -328,6 +328,9 @@ The separate n8n experiment used Subtensor localnet subnet 2 and a mock provider
 With Node.js 24+, run `node mvp.mjs` from the project or an unpacked demo folder. Open [Spending](http://127.0.0.1:4198/) and the [six slides](http://127.0.0.1:4198/deck#1) in the same browser. Wallet matching, local files, requests, handover checks and the signature exercise stay local. Choose **Personal** for Atlas. A real wallet is optional. No real payment is made.<br>
 用 Node.js 24+ 在项目或解压目录运行 `node mvp.mjs`，在同一浏览器打开[费用审核](http://127.0.0.1:4198/)和[六页演示](http://127.0.0.1:4198/deck#1)。选「个人」体验 Atlas。钱包匹配、导入账单、发申请、查旧单和签名演练都在本机完成，钱包可跳过，不会真的付款。
 
+Share `Gamma-Exit-Run.zip` for the V17.0 demo, including the six interactive slides, offline checker, sample and licence. Use `Gamma-Exit-MVP.zip` if you also need the printable PDF. Both contain the same `mvp.mjs` with the pages, styles and original wallet illustration built in. Keep the licence file with the programme.<br>
+给别人运行 V17.0，发 `Gamma-Exit-Run.zip` 即可，内含六页互动演示、离线检查器、示例和许可。需要打印版 PDF 时发 `Gamma-Exit-MVP.zip`。两份包的 `mvp.mjs` 完全相同，已包含网页、样式和钱包原图。转交时请保留许可文件。
+
 **Run from source · 从源码启动**<br>
 Stop the other local server first. All editions default to port 4198. Set `PORT` to change it and use the printed URL with `/deck#1`. Standalone HTML points to 4198. The default database is `gamma-exit.sqlite` beside the server. If only the earlier `mvp.sqlite` exists, the server reuses it and copies unexpired examples into the current table. Separate folders keep separate ledgers. Set `GE_DB` to select a file explicitly.<br>
 先停掉原来的本地服务。各版本默认使用 4198 端口。可用 `PORT` 改端口，在终端给出的网址后加 `/deck#1` 打开演示。独立 HTML 的演练链接固定指向 4198。账本默认保存在服务端文件旁的 `gamma-exit.sqlite`。若只有旧的 `mvp.sqlite`，会沿用它，并把未到期的示例复制到现用表。不同目录的账本分开保存，可用 `GE_DB` 指定文件。

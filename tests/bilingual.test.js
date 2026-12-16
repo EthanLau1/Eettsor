@@ -6,6 +6,28 @@ import { runInNewContext } from 'node:vm'
 import { services } from '../app/services.js'
 
 const source = file => readFileSync(new URL('../web/'+file,import.meta.url),'utf8')
+test('工作区导航跟随语言并保留查询和页码 / persistent navigation follows repeated language changes',async()=>{
+  const script=(await build({entryPoints:['web/language.js'],bundle:true,globalName:'ui',write:false})).outputFiles[0].text
+  const location=new URL('https://demo.test/workspace?view=team'), lang={isConnected:true,focus(){}}
+  const links=['/?records=gateway&view=team','/deck#3','/?handover=1'].map(raw=>({
+    raw,get pathname(){return new URL(this.href).pathname},
+    get href(){return new URL(this.raw,location).href},set href(value){this.raw=value}
+  }))
+  const document={documentElement:{},querySelector:()=>({}),getElementById:id=>id==='lang'?lang:null,
+    querySelectorAll:()=>links.filter(link=>link.raw.startsWith('/'))}
+  const context={location,document,URL,history:{replaceState:(_,__,url)=>location.href=url}}
+  runInNewContext(script,context)
+  const paint=()=>context.ui.languageButton(paint)
+  paint()
+  for(const expected of ['en',null,'en']){
+    lang.onclick({stopPropagation(){}})
+    for(const link of links) assert.equal(new URL(link.href).searchParams.get('lang'),expected)
+    assert.equal(new URL(links[0].href).searchParams.get('view'),'team')
+    assert.equal(new URL(links[0].href).searchParams.get('records'),'gateway')
+    assert.equal(new URL(links[1].href).hash,'#3')
+  }
+})
+
 test('V12 · 保留旧报告与双语状态 / preserve the captured bilingual inspection across refresh',async()=>{
   const script=(await build({entryPoints:['web/inspection.js'],bundle:true,globalName:'ui',write:false,
     target:'es2022'})).outputFiles[0].text

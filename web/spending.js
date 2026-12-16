@@ -1,8 +1,8 @@
 import {publicAddress,sameAddress} from './wallet.js'
+import {identity as key} from '../app/services.js'
 
 export function gatewayRows(snapshot){
   const people=new Map(snapshot.agents.map(a=>[a.id,a]))
-  const key=o=>JSON.stringify([o.netuid,o.provider,o.serviceHotkey,o.order])
   const orders=new Map(snapshot.orders.map(o=>[key(o),o]))
   const requests=new Map((snapshot.requests??[]).map(r=>[key(r),r]))
   const rows=[]

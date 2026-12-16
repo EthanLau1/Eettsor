@@ -1,15 +1,26 @@
 // Shared by the HTTP gateway, cluster demo and offline load runner.
 // 网关、集群演练与离线压力测试共享同一套授权和预留规则。
 import {identity,company,takeover,pending} from './obligations.js'
-import {Refusal} from './flow.js'
 import {services} from './services.js'
+
+export class Refusal extends Error {
+  constructor(reason, status = 409) {
+    super(reason)
+    this.status = status
+  }
+}
+export function requireThat(ok, reason, status = 400) {
+  if (!ok) throw new Refusal(reason, status)
+}
 
 export function book(s) {
   s.budget??=1000000
   s.sequence??=0
   s.remaining??=s.budget-s.orders.reduce((n,o)=>n+(pending(o)?o.units:o.charged??o.receipt?.charged??0),0)
+  // Polls and expiry checks do not need an order index. Build it only on first use.
+  let orders
   return {s, people:new Map(s.agents.map(a=>[a.id,a])),
-    orders:new Map(s.orders.map(o=>[identity(o),o]))}
+    get orders(){ return orders ??= new Map(s.orders.map(o=>[identity(o),o])) }}
 }
 function chain(b,id){
   const out=[]
@@ -43,7 +54,7 @@ export function authorize(b,id,service,order,units,at,approved=false) {
   if(path.some(a=>!active(a,at)))return 'DENY_REVOKED'
   if(path.some(a=>a.role==='review'||a.scope!=null&&a.scope!==service.netuid))return 'DENY_SCOPE'
   const key=identity({...service,order})
-  const old=b.orders.get(key)
+  const orders=b.orders,old=orders.get(key)
   if(old)return old.origin===id&&old.units===units?'REPLAY':'DENY_DUPLICATE'
   if(b.s.frozen)return 'DENY_FROZEN'
   if(!Number.isSafeInteger(units)||units<=0||b.s.remaining<units||path.some(a=>a.left<units))return 'DENY_LIMIT'
@@ -54,7 +65,7 @@ export function authorize(b,id,service,order,units,at,approved=false) {
   for(const a of path)a.left-=units
   b.s.remaining-=units
   b.s.orders.push(o)
-  b.orders.set(key,o)
+  orders.set(key,o)
   return 'ALLOW'
 }
 export function adjust(b,o,credit) {

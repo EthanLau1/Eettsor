@@ -1,7 +1,8 @@
 import { createServer } from 'node:http'
 import { join } from 'node:path'
 import { existsSync, readFileSync } from 'node:fs'
-import { asset } from './app/assets.js'
+import { brotliDecompressSync } from 'node:zlib'
+import { assets, webFiles } from './app/assets.js'
 import { api } from './app/api.js'
 import { localProof, localStore } from './app/local.js'
 
@@ -13,9 +14,10 @@ const previous = join(import.meta.dirname, 'mvp.sqlite')
 const db = process.env.GE_DB || (!existsSync(ledger) && existsSync(previous) ? previous : ledger)
 const store = localStore(db, db===previous)
 const proof = process.env.GE_ENGINE === 'sdk' ? localProof() : await import('./app/edge-proof.js')
-const files = bundled ? EMBEDDED_WEB : {}
-if (!bundled) for (const file of ['index.html','app.js','scale.js','styles.css','audit.js','audit.css','workspace.js','workspace.css'])
-  files['/'+file] = readFileSync(new URL('./dist/web/'+file,import.meta.url),'utf8')
+const serve = assets(bundled
+  ? JSON.parse(brotliDecompressSync(Buffer.from(EMBEDDED_WEB,'base64')))
+  : Object.fromEntries(webFiles.map(file=>['/'+file,
+      readFileSync(new URL('./dist/web/'+file,import.meta.url),file.endsWith('.jpg')?null:'utf8')])))
 
 const tooLarge = () =>
   new Response('Payload too large', { status: 413, headers: { Connection: 'close' } })
@@ -42,7 +44,7 @@ async function route(req) {
   }
   if (size && (method === 'GET' || method === 'HEAD')) return new Response('Bad request', { status: 400 })
   const request = new Request(target,{method,headers,body:size?Buffer.concat(chunks):undefined})
-  return target.pathname.startsWith('/api/') ? api(request,store,proof) : asset(request,files)
+  return target.pathname.startsWith('/api/') ? api(request,store,proof) : serve(request)
 }
 
 const server = createServer(async (req, res) => {

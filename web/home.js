@@ -2,6 +2,7 @@ import {steps,review} from './review-copy.js'
 import {tr,languageButton} from './language.js'
 import {wallets} from './wallet.js'
 import {gatewayRows,statement,template} from './spending.js'
+import {request,save} from './io.js'
 
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const paths={
@@ -26,13 +27,6 @@ const status=k=>({
   conflict:tr('金额争议','Disputed'),reported:tr('附账单编号','Receipt ID supplied'),missing:tr('没有账单编号','Missing receipt')
 })[k]
 const badge=k=>`<span class="tag ${k}">${status(k)}</span>`
-function save(name,data){
-  const a=document.createElement('a')
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
-  a.download=name+'.json'
-  a.click()
-  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
-}
 
 export function start(root){
   root.className='spend'
@@ -44,7 +38,15 @@ export function start(root){
   const ledger=()=>source==='demo'?samples[mode()]:snapshot
   let team=params.get('view')==='team',step=1,source='demo',snapshot,imported,notice,filter='all',query='',limit=12
   let wallet,unwatch,attempt=0,providers,accounts,provider,selected,loading=false
-  const rows=()=>source==='file'?imported:ledger()?gatewayRows(ledger()):[]
+  // A sync replaces the snapshot. Search, paging and language changes reuse the same rows.
+  const views=new WeakMap()
+  function rows(){
+    if(source==='file')return imported
+    const data=ledger()
+    if(!data)return []
+    if(!views.has(data))views.set(data,gatewayRows(data))
+    return views.get(data)
+  }
   const label=()=>source==='demo'?tr('示例 · 测试积分','Demo · test credits'):source==='file'?tr('本地文件 · 未验证','Local file · unverified'):tr('我接入的 Agent · 测试积分','Gateway · test credits')
   const connect=()=>icon('wallet')+(wallet?short(wallet.address):tr(...review.wallet))
   const setupPath=()=>'/workspace?approval=1&view='+(team?'team':'personal')
@@ -302,9 +304,7 @@ export function start(root){
     root.inert=true
     if(open)modal.querySelectorAll('button').forEach(b=>b.disabled=true)
     try{
-      const res=await fetch(url,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
-      const result=await res.json()
-      if(!res.ok)throw Error(result.error)
+      const result=await request(url,body)
       if(demo)samples[mode()]=result
       else snapshot=result
       if(body)changes?.postMessage(demo?'practice/'+mode():'gateway')

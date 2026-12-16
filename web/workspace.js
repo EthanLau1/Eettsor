@@ -2,25 +2,10 @@ import { services } from "../app/services.js"
 import { inspectionPanel } from './inspection.js'
 import {review} from './review-copy.js'
 import {tr,languageButton,route} from './language.js'
+import {request,save} from './io.js'
+import {workspaceLabel} from './labels.js'
 if (location.hash === '#demo') location.replace(route('/audit'))
 const by = id => document.getElementById(id)
-const labels = {
-  get REVIEW_REQUIRED(){return tr('等待审批，尚未预留','Awaiting approval, no hold')},
-  get DENY_REJECTED(){return tr('申请已拒绝','Request rejected')},
-  get NOT_WAITING(){return tr('申请状态已变，请刷新','Request changed. Refresh the list.')},
-  get approve(){return tr('已同意','Approved')},get reject(){return tr('已拒绝','Rejected')},
-  get create(){return labels.CREATE},
-  get DENY_SCOPE(){return tr('不在授权范围','Outside grant')},get INACTIVE(){return tr('权限失效','Inactive grant')},
-  get INVALID_GRANT(){return tr('超出上级授权范围','Outside parent grant')},get PAUSE(){return tr('暂停','Paused')},
-  get BATCH(){return tr('批量创建','Batch created')},get RETIRE(){return tr('批量停用','Bulk revocation')},
-  get SUCCESSOR(){return tr('指定查账人','Successor set')},get BUDGET(){return tr('预算已设置','Budget set')},
-  get WAIT(){return tr("待重查","Retry scheduled")},get EXPIRED(){return tr("已过期","Expired")},get conflict(){return tr("争议","Disputed")},get DENY_FROZEN(){return tr("已冻结","Frozen")},
-  get SERVICE_REQUIRED(){return tr("该单号已有不同范围的记录，请核对子网或更换新单号","Check the subnet or use a new ID for a new order")},
-  get CREATE(){return tr("已授权","Authorised")}, get REVOKE(){return tr("已停用","Revoked")}, get ALLOW(){return tr("已留出","On hold")}, get DENY_REVOKED(){return tr("撤权拦截","Blocked after revocation")}, get DENY_LIMIT(){return tr("额度或订单数超限","Credit or order limit exceeded")},
-  get DENY_DUPLICATE(){return tr("订单冲突","Order conflict")}, get REPLAY(){return tr("重复请求，未新增预留","Repeat request, no further credits reserved")}, get transfer(){return tr("已指定处理人","Handler assigned")}, get released(){return tr("未扣费","No charge")}, get settled(){return tr("已扣费","Charged")},
-  get NAME_TAKEN(){return tr("名称已存在，请换一个名称","Name already in use. Choose another.")}, get RETRY(){return tr("状态有变，请刷新重试","Records changed. Refresh and try again.")}, get INVALID_AGENT(){return tr("请检查名称、额度，以及有效期","Check the name and limit. Check the lifetime.")},
-  get receipt(){return tr("已生成模拟账单","Simulated receipt created")}, get SESSION_EXPIRED(){return tr("会话过期，请刷新页面","Session expired. Refresh the page.")}, get pending(){return tr("待核对","Pending review")}, get INVALID_ORDER(){return tr("请检查单号与积分","Check the order ID and credits")}
-}
 const units = '<input name="units" type="number" min="1" max="1000000" required'
 const view=new URL(location.href).searchParams.get('view')
 const screen = () => `<header><a href="/" class="project-name">Gamma Exit</a>
@@ -118,15 +103,17 @@ by('clock').onclick=()=>{
   timerText()
 }
 function render({agents, orders, requests=[], events, remaining, budget, successor, frozen}) {
+  const people=new Map(agents.map(a=>[a.id,a]))
+  const waiting=requests.filter(r=>r.status==='waiting')
   by('budget').hidden=agents.length>0||view==='personal'
-  for(const id of selected)if(!agents.some(a=>a.id===id&&!a.revoked))selected.delete(id)
+  for(const id of selected)if(!people.has(id)||people.get(id).revoked)selected.delete(id)
   const parent=by('create').elements.parent, previous=parent.value
   parent.replaceChildren(new Option(tr('工作区所有者','Workspace owner'),''))
   for(const a of agents)if(!a.revoked&&!a.paused&&a.role!=='review')parent.add(new Option(a.name,a.id))
   if([...parent.options].some(o=>o.value===previous))parent.value=previous
   function restrictGrant(){
     const f=by('create').elements
-    const inherited=agents.find(a=>a.id===parent.value)
+    const inherited=people.get(parent.value)
     const readOnly=f.role.value==='review'
     f.approval.disabled=readOnly||Boolean(inherited?.approval)
     if(inherited?.approval)f.approval.value='review'
@@ -142,8 +129,8 @@ function render({agents, orders, requests=[], events, remaining, budget, success
   const automatic=orders.filter(o=>o.readyAt&&['settled','released'].includes(o.status)).length
   const active = agents.filter(a => !a.revoked&&!a.paused)
   const owner=tr('工作区所有者','Workspace owner')
-  const name = id => agents.find(a => a.id === id)?.name ?? (id==='owner'?owner:tr('未知','Unknown'))
-  show('stats', [[tr('待审批','Awaiting approval'),requests.filter(r=>r.status==='waiting').length],[tr("已授权","Authorised"),active.length],[tr("可用积分","Available credits"),frozen?0:(remaining??budget)],[tr("自动核账率","Auto-reconciled"),orders.length?(100*automatic/orders.length).toFixed(1)+"%":"—"],
+  const name = id => people.get(id)?.name ?? (id==='owner'?owner:tr('未知','Unknown'))
+  show('stats', [[tr('待审批','Awaiting approval'),waiting.length],[tr("已授权","Authorised"),active.length],[tr("可用积分","Available credits"),frozen?0:(remaining??budget)],[tr("自动核账率","Auto-reconciled"),orders.length?(100*automatic/orders.length).toFixed(1)+"%":"—"],
     [tr("待核对订单","Orders awaiting review"),orders.filter(o=>o.status==='pending').length],[tr("已结","Settled"),net],[tr(...review.held),holds],[tr('总预算','Budget'),budget],[tr('异常','Exceptions'),orders.filter(o=>o.status==='conflict').length],[tr("近期拦截" ,"Recently blocked"),events.filter(e=>e.event.startsWith('DENY')).length]], '', (row,[k,v])=>{
     add(row,'small',k)
     add(row,'h2',v)
@@ -157,7 +144,7 @@ function render({agents, orders, requests=[], events, remaining, budget, success
       cb.onchange=()=>cb.checked?selected.add(a.id):selected.delete(a.id)
     }
     add(row,'b',(a.parent?name(a.parent)+' → ':'')+a.name)
-    add(row,'small',[(a.scope?'SN'+a.scope:tr('全部服务','All services')),a.role==='review'?tr('只能查账','Review only'):tr('可消费','Spending'),a.approval&&a.role!=='review'?tr('逐笔审批','Approval required'):'',a.paused?labels.PAUSE:'',!a.revoked&&!a.paused&&successor===a.id?tr('指定查账人','Successor'):'',a.stoppedAt?tr('外部撤权未核实','Remote revocation unverified'):''].filter(Boolean).join(' · '))
+    add(row,'small',[(a.scope?'SN'+a.scope:tr('全部服务','All services')),a.role==='review'?tr('只能查账','Review only'):tr('可消费','Spending'),a.approval&&a.role!=='review'?tr('逐笔审批','Approval required'):'',a.paused?workspaceLabel('PAUSE'):'',!a.revoked&&!a.paused&&successor===a.id?tr('指定查账人','Successor'):'',a.stoppedAt?tr('外部撤权未核实','Remote revocation unverified'):''].filter(Boolean).join(' · '))
     if(!a.revoked&&!a.paused){
       action(row,tr('暂停分支','Pause branch'),{action:'pause',agent:a.id})
       action(row,tr('让它查旧账','Set successor'),{action:'successor',agent:a.id})
@@ -165,10 +152,10 @@ function render({agents, orders, requests=[], events, remaining, budget, success
     add(row,'small',a.revoked ? tr("已停用","Revoked") : tr("可用 ","Available: ")+a.spendable+' / '+a.limit+tr(" 积分"," credits"))
     if (!a.revoked) action(row, tr("停用 Agent","Revoke access"), {action:'revoke',agent:a.id})
   })
-  show('requests',requests.filter(r=>r.status==='waiting'),'',(row,r)=>{
+  show('requests',waiting,'',(row,r)=>{
     add(row,'b',tr('待审批 · ','Awaiting approval · ')+name(r.origin)+' · '+r.provider+' · '+r.order+' · '+r.units+tr(' 积分',' credits'))
     const target={agent:r.origin,requestId:r.id,order:r.order,netuid:r.netuid}
-    if(agents.find(a=>a.id===r.origin)?.spendable>=r.units)
+    if(people.get(r.origin)?.spendable>=r.units)
       action(row,tr(...review.approve(r.units)),{...target,action:'approve'})
     else add(row,'small',tr('当前额度不足，暂时无法批准。','Insufficient credits to approve.'))
     action(row,tr('拒绝','Reject'),{...target,action:'reject'})
@@ -177,7 +164,7 @@ function render({agents, orders, requests=[], events, remaining, budget, success
     const {order,handler:agent,receipt,netuid,provider,serviceHotkey} = o
     const target = {order,netuid,serviceHotkey}
     add(row,'b',(netuid ? 'SN'+netuid+' '+provider : 'Legacy')+' · '+order+' · '+o.units+tr(" 积分"," credits"))
-    add(row,'small',tr("原授权 ","Original authorisation: ")+name(o.origin)+tr(" / 跟进 "," / Handled by ")+name(agent)+' · '+labels[o.status])
+    add(row,'small',tr("原授权 ","Original authorisation: ")+name(o.origin)+tr(" / 跟进 "," / Handled by ")+name(agent)+' · '+workspaceLabel(o.status))
     if(o.at)add(row,'small',new Date(o.at).toLocaleString(tr('zh-CN','en-GB')))
     if(o.history?.length)add(row,'small',tr('交接路径 · ','Transfer history · ')+[name(o.origin),...o.history.map(h=>name(h.handler))].join(' → '))
     if(o.nextCheck&&o.status==='pending')add(row,'small',tr('下次核对 · ','Next check · ')+new Date(o.nextCheck).toLocaleTimeString(tr('zh-CN','en-GB')))
@@ -195,7 +182,7 @@ function render({agents, orders, requests=[], events, remaining, budget, success
     else for (const charged of [o.units,0]) action(row,tr("模拟账单 · 扣 ","Simulate receipt · charge ")+charged+tr(" 分"," credits"),{action:'receipt',agent,...target,charged})
   })
   show('events',events,tr("暂无活动","No activity yet"),(row,e)=>{
-    add(row,'b',[e.actorId==='owner'||(!e.actorId&&e.agent==='企业')?owner:e.agent,labels[e.event]||e.event,e.netuid && 'SN'+e.netuid,e.order].filter(Boolean).join(' · '))
+    add(row,'b',[e.actorId==='owner'||(!e.actorId&&e.agent==='企业')?owner:e.agent,workspaceLabel(e.event)||e.event,e.netuid && 'SN'+e.netuid,e.order].filter(Boolean).join(' · '))
     add(row,'small',new Date(e.at).toLocaleTimeString(tr('zh-CN','en-GB')))
   })
 }
@@ -237,14 +224,6 @@ function configure(agent, secret) {
   setup.scrollIntoView({block:'nearest'})
 }
 
-async function request(body, key) {
-  const headers = {'Content-Type':'application/json'}
-  if (key) headers['X-Agent-Key'] = key
-  const response = await fetch(key ? '/api/gateway' : '/api/workspace', body ? {method:'POST',headers,body:JSON.stringify(body)} : {})
-  const data = await response.json()
-  if (!response.ok) throw Error(data.error)
-  return data
-}
 let busy = false, changes, refreshPending=false
 async function run(body,key) {
   if (busy) return
@@ -254,10 +233,10 @@ async function run(body,key) {
   notice.textContent=feedback()
   by('workspace').inert = true
   try {
-    const data = await request(body,key)
+    const data = key?await request('/api/gateway',body,{'X-Agent-Key':key}):await request('/api/workspace',body)
     const {secret,issued,...safe}=data
     const previous=snapshot
-    snapshot=key ? await request() : safe
+    snapshot=key ? await request('/api/workspace') : safe
     // A polling pass can finish an automatic bill. Notify other views only on change.
     if(body||previous&&JSON.stringify(previous.orders)!==JSON.stringify(snapshot.orders))
       changes?.postMessage('gateway')
@@ -273,8 +252,8 @@ async function run(body,key) {
       by('batchKeys').textContent=issued.map(a=>a.name+'  '+a.secret).join('\n')
     }
     const event = data.decision || body?.action
-    feedback=()=>event ? event+' · '+(labels[event] || labels[event.toUpperCase()]||event) : tr("已同步","Synced")
-  } catch (e) { feedback=()=>labels[e.message] || tr("请刷新状态后重试","Refresh and try again") }
+    feedback=()=>event ? event+' · '+(workspaceLabel(event)||event) : tr("已同步","Synced")
+  } catch (e) { feedback=()=>workspaceLabel(e.message) || tr("请刷新状态后重试","Refresh and try again") }
   finally {
     notice.textContent=feedback()
     busy = false
@@ -316,11 +295,7 @@ by('export').onclick=()=>{
   if(!snapshot)return
   const {secret, ...report}=snapshot
   report.manualSeconds=measuredSeconds+(manualStart?(performance.now()-manualStart)/1000:0)
-  const a=document.createElement('a')
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(report)],{type:'application/json'}))
-  a.download='workspace.json'
-  a.click()
-  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  save('workspace',report,0)
 }
 setInterval(()=>{
   if(!busy&&snapshot?.orders.some(o=>o.readyAt&&o.status==='pending')) run()

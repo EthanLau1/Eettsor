@@ -1,5 +1,6 @@
 import {showDeck} from './deck.js'
-// Shared language helpers are injected by tools/build.js.
+import {request,save} from './io.js'
+import {tr,languageButton,route} from './language.js'
 const root = document.getElementById('root'), deck = location.pathname.startsWith('/deck')
 const policies = () => ({proof:tr("逐单核证","Check each receipt"), mistake:tr("误把空回执当零","Treat missing as zero"), clear:tr("全部结清","Clear all"), hold:tr("全部挂起","Hold all"), dispute:tr("全部报争议","Dispute all")})
 const status = () => ({pending:tr("待查","Pending"), unknown:tr("缺回执","No receipt"), settled:tr("已核费","Confirmed"), conflict:tr("有争议","Disputed")})
@@ -112,9 +113,7 @@ async function sync(action) {
   busy=true
   const policy = action==='race'?{sender:document.querySelector('#sender').value,reviewer:document.querySelector('#reviewer').value}:{}
   try {
-    const res=await fetch('/api/exit',action?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,version:state.version,...policy})}:{})
-    if(!res.ok) throw Error()
-    state=await res.json()
+    state=await request('/api/exit',action?{action,version:state.version,...policy}:undefined)
     render()
   } catch {
     const el=document.querySelector('output')||root
@@ -125,11 +124,8 @@ root.onclick = e=>{
   const action=e.target.dataset.act
   if(!action||busy) return
   if(action.startsWith('scale-'))return measure(Number(action.slice(6)))
-  if(action==='export'){
-    const a=document.createElement('a')
-    a.href=URL.createObjectURL(new Blob([JSON.stringify({...state,browserSimulation:scaleResult},null,2)],{type:'application/json'}))
-    a.download='gamma-exit.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000)
-  } else if(action!=='reset'||confirm(tr("重置本次演练？请先导出需要保留的交接单。","Reset this exercise? Export any records you want to keep first.")))sync(action==='retry'?undefined:action)
+  if(action==='export')return save('gamma-exit',{...state,browserSimulation:scaleResult})
+  if(action!=='reset'||confirm(tr("重置本次演练？请先导出需要保留的交接单。","Reset this exercise? Export any records you want to keep first.")))sync(action==='retry'?undefined:action)
 }
 root.onchange=()=>sync('race')
 if(deck) showDeck(root)

@@ -1,6 +1,6 @@
 import { api } from './api.js'
 import * as proof from './edge-proof.js'
-import { asset } from './assets.js'
+import { assets } from './assets.js'
 
 export function storage(db) {
   const stmt = (sql, ...params) => db.prepare(sql).bind(...params)
@@ -23,10 +23,11 @@ export function storage(db) {
   }
 }
 
+const serve = assets(typeof WEB_FILES==='undefined'?{}:WEB_FILES)
 export default {
   async fetch(request, env) {
     const p = new URL(request.url).pathname
     if (p.startsWith('/api/')) return api(request, storage(env.DB), proof)
-    return asset(request, WEB_FILES)
+    return serve(request)
   },
 }

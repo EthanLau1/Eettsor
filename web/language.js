@@ -10,9 +10,11 @@ export function languageButton(redraw) {
   document.querySelectorAll('a[href^="/"]:not([download])').forEach(a=>{
     if (!['/','/deck','/workspace','/audit'].includes(a.pathname)) return
     const target=new URL(a.href)
+    if(target.origin!==location.origin)return
     if(en) target.searchParams.set('lang','en')
     else target.searchParams.delete('lang')
-    a.href=target.href
+    // Keep the link relative so the next switch can find it again.
+    a.href=target.pathname+target.search+target.hash
   })
   const nav = document.querySelector('header nav')
   if (!nav) return

@@ -1,7 +1,6 @@
 // Pure projection. No gateway, ledger mutations, timers or wall clock.
 // 只读投影。检查时刻由调用方提供，不触发签发、查单或记账。
-import { sha256 } from '@noble/hashes/sha2.js'
-import { bytesToHex, utf8ToBytes } from '@noble/hashes/utils.js'
+import { textDigest } from '#digests'
 import { describe } from './handover-text.js'
 import { serviceFor } from './services.js'
 
@@ -11,7 +10,7 @@ function requireInput(ok, code='INVALID_INPUT') {
 const record = x => x !== null && typeof x === 'object' && !Array.isArray(x)
 const validId = x => typeof x === 'string' && /^[a-zA-Z0-9_.:-]{1,160}$/.test(x)
 const natural = x => Number.isSafeInteger(x) && x >= 0
-const digest = value => bytesToHex(sha256(utf8ToBytes(JSON.stringify(value))))
+const digest = value => textDigest(JSON.stringify(value))
 const alias = x => x == null ? null : digest(['actor',x]).slice(0,16)
 export const actorReference = alias
 const iso = milliseconds => new Date(milliseconds).toISOString()

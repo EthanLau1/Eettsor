@@ -2,8 +2,7 @@
 // deterministic fixtures. Never assign them funds or service permissions.
 import { base58 } from '@scure/base'
 import { getPublicKey, secretFromSeed, sign, verify } from '@scure/sr25519'
-import { sha256 } from '@noble/hashes/sha2.js'
-import { blake2b } from '@noble/hashes/blake2.js'
+import { sha256, blake2b } from '#digests'
 import { bytesToHex, concatBytes, hexToBytes, utf8ToBytes } from '@noble/hashes/utils.js'
 
 const hash = (bytes) => bytesToHex(sha256(bytes))

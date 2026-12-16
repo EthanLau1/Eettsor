@@ -5,6 +5,8 @@ import {localStore} from '../app/local.js'
 import {services} from '../app/services.js'
 import {wallets} from '../web/wallet.js'
 import {template,statement,gatewayRows} from '../web/spending.js'
+import {runInNewContext} from 'node:vm'
+import {build} from 'esbuild'
 
 async function sandbox(t){
   const store=localStore(':memory:')
@@ -19,6 +21,34 @@ async function sandbox(t){
   const decide=(r,action='approve')=>owner({action,agent:r.origin,order:r.order,netuid:r.netuid,requestId:r.id})
   return {owner,buy,root,decide,send}
 }
+
+test('双窗口同时审批与复核导出 / concurrent approval reserves once and the export preserves the public ledger',async t=>{
+  const {owner,buy,root,decide}=await sandbox(t)
+  await buy(root.secret,'same')
+  const [r]=(await owner()).requests
+  const responses=await Promise.all([decide(r),decide(r)])
+  assert.equal(responses.filter(x=>!x.error).length,1)
+  assert.ok(['RETRY','NOT_WAITING'].includes(responses.find(x=>x.error).error))
+  const snapshot=await owner()
+  assert.equal(snapshot.orders.length,1)
+  assert.equal(snapshot.remaining,snapshot.budget-r.units)
+
+  const {outputFiles}=await build({entryPoints:['web/io.js'],bundle:true,globalName:'io',write:false})
+  let file,revoke,clicked=false
+  const link={click(){clicked=true}}
+  const context={Blob,document:{createElement:tag=>{assert.equal(tag,'a');return link}},
+    URL:{createObjectURL(blob){file=blob;return 'blob:local'},revokeObjectURL(url){revoke=url}},
+    setTimeout:fn=>fn()}
+  runInNewContext(outputFiles[0].text,context)
+  context.io.save('workspace',snapshot,0)
+  assert.ok(clicked)
+  assert.equal(link.download,'workspace.json')
+  assert.equal(revoke,link.href)
+  assert.equal(file.type,'application/json')
+  const raw=await file.text()
+  assert.deepEqual(JSON.parse(raw),snapshot)
+  assert.ok(!raw.includes(root.secret))
+})
 
 test('逐笔申请不占款，审批只生效一次 / review holds nothing and approval reserves once',async t=>{
   const {owner,buy,root,decide,send}=await sandbox(t)

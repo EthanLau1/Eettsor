@@ -1,6 +1,7 @@
 import { actorReference, inspectHandover } from '../app/handover-inspection.js'
 import { dimensions, wording } from '../app/handover-text.js'
 import { tr } from './language.js'
+import { save } from './io.js'
 
 // Keep the source and report together. Polls replace the page snapshot, never this capture.
 export function capture(snapshot,loadedAt,selector,at) {
@@ -8,14 +9,6 @@ export function capture(snapshot,loadedAt,selector,at) {
   const serialised=JSON.stringify(snapshot)
   const names=new Map(snapshot.agents.map(a=>[actorReference(a.id),a.name]))
   return {report,loadedAt,selector,names,changed:next=>JSON.stringify(next)!==serialised}
-}
-
-function download(report,filename) {
-  const a=document.createElement('a')
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))
-  a.download=filename??('handover-'+report.snapshotId.slice(0,12)+'.json')
-  a.click()
-  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }
 
 export function inspectionPanel(box,add,example=false) {
@@ -67,9 +60,9 @@ export function inspectionPanel(box,add,example=false) {
       add(box,'p',label(item.coverage)+' · '+item.reasons.map(label).join(' / '))
     }
     const actions=add(box,'div','','actions')
-    if (example) add(actions,'button',tr('导出示例快照','Export sample snapshot')).onclick=()=>download(snapshot,'sample-workspace.json')
+    if (example) add(actions,'button',tr('导出示例快照','Export sample snapshot')).onclick=()=>save('sample-workspace',snapshot)
     add(actions,'button',tr('重新检查','Inspect again')).onclick=()=>open(selector)
-    add(actions,'button',tr('导出双语报告','Export bilingual report')).onclick=()=>download(report)
+    add(actions,'button',tr('导出双语报告','Export bilingual report')).onclick=()=>save('handover-'+report.snapshotId.slice(0,12),report)
   }
   return {
     open,

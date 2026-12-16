@@ -12,6 +12,7 @@
 .spend .primary{background:#1a1a1a;color:white;border-color:#1a1a1a}
 .spend .primary:not(:disabled):hover{background:var(--accent);color:white}
 .spend #lang{order:-1;border:none;padding:7px;font-size:14px;font-weight:450}
+.spend #lang:hover{color:var(--accent)}
 .spend nav{gap:12px}
 .spend nav .primary{min-height:37px;padding:7px 13px;font-size:14px}
 .spend .line,.spend .controls{flex-wrap:wrap}

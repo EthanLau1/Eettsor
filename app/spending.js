@@ -1,7 +1,17 @@
-import {book,delegate,authorize,stop} from './authority.js'
-import {company,identity,record,reconcile} from './obligations.js'
+import {book,delegate,authorize,adjust,stop,Refusal} from './authority.js'
+import {company,identity,record,reconcile,takeover,followUp} from './obligations.js'
 import {services} from './services.js'
-import {Refusal} from './flow.js'
+
+export function advance(s,now=Date.now(),b=book(s)) {
+  const expired=s.agents.filter(a=>!a.revoked&&a.until<=now).map(a=>a.id)
+  if(expired.length) for(const a of stop(b,expired,now,'expired',s.successor)) record(s,a,'EXPIRED',null,null,now)
+  // Older records may have been assigned to a reviewer outside their service scope.
+  const invalid=new Set(s.agents.filter(a=>a.revoked||a.paused).map(a=>a.id))
+  const recovered=takeover(s,invalid,company,now,'recovery',b.people)
+  const changed=followUp(s,now,(o,v)=>adjust(b,o,v),undefined,b.people)
+  s.frozen=s.orders.some(o=>o.status==='conflict')||s.remaining<0||s.agents.some(a=>a.left<0)
+  return recovered||changed||expired.length>0
+}
 
 // One request per service/order key. Rejections cannot be retried as direct reservations.
 export function requestSpend(b,agent,service,order,units,at){

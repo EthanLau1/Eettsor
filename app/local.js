@@ -1,4 +1,4 @@
-import { advance } from './workspace.js'
+import { advance } from './spending.js'
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
@@ -15,13 +15,6 @@ export function localStore(path = process.env.GE_DB || join(root, 'gamma-exit.sq
       k TEXT PRIMARY KEY, v INTEGER NOT NULL, data TEXT NOT NULL, expires INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires);
-  `)
-  const load = db.prepare('SELECT v, data, expires FROM sessions WHERE k = ? AND expires > ?')
-  const create = db.prepare('INSERT INTO sessions VALUES (?, 0, ?, ?) ON CONFLICT(k) DO NOTHING')
-  const update = db.prepare(
-    'UPDATE sessions SET data = ?, v = v + 1 WHERE k = ? AND v = ? AND expires > ?',
-  )
-  db.exec(`
     CREATE TABLE IF NOT EXISTS history (
       id INTEGER PRIMARY KEY, archived INTEGER, kind TEXT, data TEXT
     );
@@ -31,6 +24,9 @@ export function localStore(path = process.env.GE_DB || join(root, 'gamma-exit.sq
       INSERT INTO history(archived,kind,data) VALUES(old.expires,'exit',old.data);
     END;
   `)
+  const load = db.prepare('SELECT v, data, expires FROM sessions WHERE k = ? AND expires > ?')
+  const create = db.prepare('INSERT INTO sessions VALUES (?, 0, ?, ?) ON CONFLICT(k) DO NOTHING')
+  const update = db.prepare('UPDATE sessions SET data = ?, v = v + 1 WHERE k = ? AND v = ? AND expires > ?')
   // Copy only unexpired demos from the previous zero-install edition. Leave its table intact.
   if (importPractice && db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='states'").get()) {
     db.prepare(`INSERT OR IGNORE INTO sessions(k,v,data,expires)
@@ -62,30 +58,23 @@ export function localStore(path = process.env.GE_DB || join(root, 'gamma-exit.sq
       }else if(advance(s,now)) update.run(JSON.stringify(s),row.k,row.v,now)
     }
   }
+  function schedule(task,ms) {
+    return setInterval(()=>{
+      try { task() } catch(error) { console.warn('Deferred / 稍后重试',task.name,error.code) }
+    },ms).unref()
+  }
+  const cleanup = () => prune.run(Date.now())
   tick()
-  prune.run(Date.now())
-  const worker=setInterval(()=>{
-    try { tick() } catch(e) { console.warn('Deferred reconciliation / 稍后重试',e.code) }
-  },1000).unref()
-  const timer = setInterval(() => {
-    try {
-      prune.run(Date.now())
-    } catch (error) {
-      console.warn('Session cleanup deferred:', error.code)
-    }
-  }, 60_000).unref()
+  cleanup()
+  const worker = schedule(tick,1000), timer = schedule(cleanup,60000)
   return {
     tick,
     load(key) {
       const row = load.get(key, Date.now())
       return row ? { ...row } : null
     },
-    create(key, data, expires) {
-      return create.run(key, data, expires).changes === 1
-    },
-    cas(key, expectedV, data) {
-      return update.run(data, key, expectedV, Date.now()).changes === 1
-    },
+    create: (key, data, expires) => create.run(key, data, expires).changes === 1,
+    cas: (key, v, data) => update.run(data, key, v, Date.now()).changes === 1,
     close() {
       clearInterval(worker)
       clearInterval(timer)
@@ -119,17 +108,11 @@ export function localProof() {
         reject(new Error('SDK_UNAVAILABLE'))
       }
     }
-    child.on('error', retire)
+    for (const stream of [child,child.stdin,lines]) stream.on('error',retire)
     child.on('close', retire)
-    child.stdin.on('error', retire)
-    lines.on('error', retire)
     lines.on('line', (line) => {
       let result
-      try {
-        result = JSON.parse(line)
-      } catch {
-        return retire()
-      }
+      try { result = JSON.parse(line) } catch { return retire() }
       if (!pending.length || !result || typeof result !== 'object') return retire()
       const item = pending.shift()
       clearTimeout(item.timer)
