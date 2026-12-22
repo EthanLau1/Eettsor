@@ -14,8 +14,20 @@ Team · 团队：**Eettsor**
 > **授权必须可以收回。**<br>
 > **已经形成的责任必须延续。**
 
-**Gamma Exit explores economic continuity for agents on Bittensor.** The V17.0 prototype simulates how a team can block an outgoing agent’s new requests at its gateway and keep track of who follows up on earlier orders.<br>
-**Gamma Exit 探索如何让 Bittensor 上的 Agent 退出后，其经济责任仍有人承接。** V17.0 原型模拟团队如何通过受控网关拒绝已退出 Agent 的新消费请求，并记录每笔旧单由谁跟进。
+**Spending Revocation and Financial Handover for AI Agents on Bittensor**<br>
+**面向 Bittensor 生态的 AI 智能体消费权限撤销与经济责任交接工具**
+
+An AI agent can lose permission to spend before the final bill arrives for a Bittensor subnet service. Who takes over the outstanding orders, and how can they verify the charges?<br>
+团队撤销 AI 智能体的消费权限时，Bittensor 子网服务的最后一笔账单可能还没到。未结订单由谁接手？费用又该如何核实？
+
+Gamma Exit is a developer tool for managing that handover. In the V17.0 prototype, the team’s gateway blocks new spending requests from the agent while preserving the original authorisation record and reserved budget for each open order. The team can assign a reviewer and track whether they accept. Taking over the review does not grant the agent’s spending authority.<br>
+Gamma Exit 帮助开发者管理这一交接过程。在 V17.0 原型中，团队通过受控网关拦截该智能体的新消费请求，同时保留每笔未结订单的原始授权记录和预留预算。团队可以指定审核人，并查看对方是否确认接手。审核人接手核账时，不会继承智能体的消费权限。
+
+In a simulated workflow modelled on Yugos (SN34), Gamma Exit matches receipts to individual orders, keeps credits reserved while charges remain unknown, and flags conflicting evidence for review. The demo uses test credits and simulated receipts. No real funds move.<br>
+在以 Yugos（SN34）为例的模拟流程中，Gamma Exit 将回执与订单逐笔匹配。费用尚未明确时，系统继续保留相应额度。证据相互矛盾时，系统会标记订单，交由人工复核。演示使用测试额度和模拟回执，不涉及真实资金转移。
+
+Our goal is to give Bittensor developers a reusable way to retire AI agents safely, so teams can withdraw spending authority and still trace who authorised each order, who took it over and how the final charge was verified.<br>
+我们希望让 Bittensor 开发者能够在不同应用中复用这套安全退出机制。即使智能体的消费权限已被收回，团队仍能逐笔追溯谁批准了订单、谁接手核账，以及最终费用是如何核实的。
 
 [MVP · 原型](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/) · [Demo Deck · 双语路演](https://gamma-exit-eettsor.right-coati-3274.chatgpt.site/deck#1) · [PDF · 六页讲稿](Gamma-Exit-Deck.pdf) · [Source · 源码](https://github.com/EthanLau1/Eettsor)
 
