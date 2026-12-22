@@ -57,6 +57,22 @@ Gamma Exit 源于深圳 Bittensor Ideathon 的工具与基础设施赛道。如�
 
 **10:01**，团队撤销 A 的权限。**10:05**，账单才到。谁能在不重复下单的情况下核清这笔费用？
 
+### Prior Work & Technical Progress · 既有成果与技术进展
+
+The Shenzhen prototype covered gateway approvals, spending limits, revocation, budget holds and order handover. It used simulated receipts to demonstrate how a team reviews an agent’s outstanding orders.
+
+深圳版原型已支持网关审批、消费限额、撤销消费权限、预留预算和订单交接，并通过模拟回执演示团队如何核对智能体留下的未结订单。
+
+On 16 December 2026, [commit f64f245](https://github.com/EthanLau1/Eettsor/commit/f64f245c7aa3c691de2dc2bc12cf0127accd4a14) improved batch reconciliation and added regression tests for three cases. Concurrent approvals should reserve credits only once, rechecking an order should never charge it twice, and conflicting receipts should keep credits on hold pending review.
+
+2026 年 12 月 16 日的更新优化了批量核账，并新增三类回归测试，检查并发审批时是否只预留一次额度、重复核账时是否避免重复扣费，以及回执冲突时是否保留额度等待复核。
+
+[Compare the 14 and 16 December revisions · 对比 12 月 14 日与 16 日的代码](https://github.com/EthanLau1/Eettsor/compare/de6a5e9054b6c315dd793faf2adb991c2f0c0e93...f64f245c7aa3c691de2dc2bc12cf0127accd4a14)
+
+The prototype uses test credits and simulated receipts. Revocation applies at the team’s gateway. Live billing and provider-side credential revocation remain unverified.
+
+原型使用测试额度和模拟回执。撤权仅在团队控制的网关内生效。真实计费与服务商端的凭据撤销尚未验证。
+
 </details>
 
 <details>
@@ -129,6 +145,16 @@ The two-order export records simulated actions and balances. The workspace inspe
 
 <details>
 <summary><strong>06 · Who would pay, and why? · 谁可能付费，怎样验证价值？</strong></summary>
+
+### Go-to-Market Strategy · 市场进入策略
+
+We plan to start with developers who manage shared budgets for AI agents using Bittensor services. Through Bittensor developer communities and subnet operators, we will invite teams to try a local demo and an open-source integration example.
+
+我们计划先服务于使用 Bittensor 服务、为多个 AI 智能体管理共享预算的开发者。我们将通过 Bittensor 开发者社区和子网运营方邀请团队试用本地演示和开源接入示例。
+
+In the first pilot, teams will replay their own anonymised orders and compare Gamma Exit with their current handover process. We will measure integration time, orders left without a reviewer, duplicate charges and time spent on reconciliation. If the pilot shows measurable savings, we will explore a hosted review service for teams.
+
+首轮试点将邀请团队用自己的脱敏订单重放退出和核账过程，与现有交接流程对比。我们将记录接入耗时、无人接手的订单数、重复扣费情况和人工核账耗时。如果试点能证明节省了成本，我们将探索面向团队的托管审核服务。
 
 **Pricing hypothesis · 收费假设** — Test a subscription per shared account with the engineering lead who pays for reconciliation. Willingness to pay is unknown.
 
@@ -525,3 +551,9 @@ Ethan retains final decision-making authority and responsibility for the project
 Ethan 对项目拥有最终决策权并承担项目责任。
 
 </details>
+
+## License · 开源许可
+
+Gamma Exit is licensed under the [Apache License, Version 2.0](LICENSE). Third-party components retain their own licences. See the [third-party notices for the offline build](tools/offline/THIRD-PARTY-LICENSES.txt).
+
+Gamma Exit 采用 [Apache 2.0 许可证](LICENSE)。第三方组件仍遵循各自的许可证，详见[离线版第三方许可说明](tools/offline/THIRD-PARTY-LICENSES.txt)。
