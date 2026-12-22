@@ -14,6 +14,14 @@ Team · 团队：**Eettsor**
 > **授权必须可以收回。**<br>
 > **已经形成的责任必须延续。**
 
+## At a glance · 项目速览
+
+Gamma Exit helps Bittensor developers revoke an AI agent's spending access at the gateway without losing track of open subnet orders. It preserves approvals and reserved budgets, tracks who accepts the handover and matches receipts to orders. The SN34 demo uses test credits and simulated receipts.
+
+Gamma Exit 帮助 Bittensor 开发者通过网关撤销 AI 智能体的消费权限，同时持续追踪尚未结清的子网订单。它保留原始审批记录与预留预算，追踪责任交接的接收情况，并逐笔核对订单与回执。SN34 演示使用测试额度和模拟回执。
+
+## How it works · 详细解说
+
 **Spending Revocation and Financial Handover for AI Agents on Bittensor**<br>
 **面向 Bittensor 生态的 AI 智能体消费权限撤销与经济责任交接工具**
 
